@@ -28,6 +28,9 @@ jobs:
 
       - name: Compilar APK
         run: gradle :app:assembleDebug
+        
+      - name: Validar AndroidManifest
+        run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('app/src/main/AndroidManifest.xml'); print('Manifest XML valido')"
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
