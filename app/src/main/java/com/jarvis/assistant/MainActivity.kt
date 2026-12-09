@@ -271,6 +271,7 @@ fun JarvisDashboard(
                                                     command,
                                                     repository,
                                                     assistantEngine,
+                                                    addressForm,
                                                     scope
                                                 ) { command = "" }
                                             }
@@ -283,6 +284,7 @@ fun JarvisDashboard(
                                                 command,
                                                 repository,
                                                 assistantEngine,
+                                                addressForm,
                                                 scope
                                             ) { command = "" }
                                         }
@@ -372,6 +374,7 @@ private fun saveTestMessage(
     command: String,
     repository: MessageRepository,
     assistantEngine: AssistantEngine,
+    addressForm: String
     scope: kotlinx.coroutines.CoroutineScope,
     onSaved: () -> Unit
 ) {
