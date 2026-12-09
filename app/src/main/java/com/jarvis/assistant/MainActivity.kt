@@ -21,11 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.jarvis.assistant.data.JarvisDatabase
+import com.jarvis.assistant.data.UserPreferencesRepository
 import com.jarvis.assistant.data.MessageEntity
 import com.jarvis.assistant.data.MessageRepository
 import kotlinx.coroutines.launch
