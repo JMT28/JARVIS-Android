@@ -45,9 +45,10 @@ class MainActivity : ComponentActivity() {
         val repository = MessageRepository(
             JarvisDatabase.getDatabase(applicationContext).messageDao()
         )
+        val preferencesRepository = UserPreferencesRepository(applicationContext)
 
         setContent {
-            JarvisDashboard(repository)
+            JarvisDashboard(repository, preferencesRepository)
         }
     }
 }
