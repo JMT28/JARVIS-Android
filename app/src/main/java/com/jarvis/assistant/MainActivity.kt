@@ -263,6 +263,7 @@ fun JarvisDashboard(repository: MessageRepository) {
                                                 saveTestMessage(
                                                     command,
                                                     repository,
+                                                    assistantEngine,
                                                     scope
                                                 ) { command = "" }
                                             }
@@ -274,6 +275,7 @@ fun JarvisDashboard(repository: MessageRepository) {
                                             saveTestMessage(
                                                 command,
                                                 repository,
+                                                assistantEngine,
                                                 scope
                                             ) { command = "" }
                                         }
