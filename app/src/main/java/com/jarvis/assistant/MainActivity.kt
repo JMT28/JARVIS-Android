@@ -63,6 +63,7 @@ fun JarvisDashboard(repository: MessageRepository) {
     )
 
     val scope = rememberCoroutineScope()
+    val assistantEngine = remember { AssistantEngine() }
     val listState = rememberLazyListState()
 
     MaterialTheme(
@@ -361,6 +362,7 @@ fun JarvisDashboard(repository: MessageRepository) {
 private fun saveTestMessage(
     command: String,
     repository: MessageRepository,
+    assistantEngine: AssistantEngine,
     scope: kotlinx.coroutines.CoroutineScope,
     onSaved: () -> Unit
 ) {
