@@ -146,9 +146,9 @@ fun JarvisDashboard(repository: MessageRepository) {
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         StatusCard(
-                            "MOTOR DE IA",
-                            "DESCONECTADO",
-                            "Aguardando integração",
+                            "MOTOR DE RESPOSTAS",
+                            "LOCAL ATIVO",
+                            "Respostas básicas disponíveis",
                             Modifier.weight(1f)
                         )
                         StatusCard(
