@@ -54,9 +54,15 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun JarvisDashboard(repository: MessageRepository) {
+fun JarvisDashboard(
+    repository: MessageRepository,
+    preferencesRepository: UserPreferencesRepository
+) {
     var command by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
+    val addressForm by preferencesRepository.addressForm.collectAsStateWithLifecycle(
+    initialValue = "senhor"
+)
     var showClearDialog by remember { mutableStateOf(false) }
 
     val messages by repository.messages.collectAsStateWithLifecycle(
@@ -375,7 +381,7 @@ private fun saveTestMessage(
     scope.launch {
         repository.saveMessage("user", text)
 
-        val response = assistantEngine.respond(text)
+        val response = assistantEngine.respond(text, addressForm)
 
         repository.saveMessage("assistant", response)
 
