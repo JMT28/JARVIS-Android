@@ -374,7 +374,7 @@ private fun saveTestMessage(
     command: String,
     repository: MessageRepository,
     assistantEngine: AssistantEngine,
-    addressForm: String
+    addressForm: String,
     scope: kotlinx.coroutines.CoroutineScope,
     onSaved: () -> Unit
 ) {
