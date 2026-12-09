@@ -357,6 +357,7 @@ fun JarvisDashboard(repository: MessageRepository) {
     }
 }
 
+
 private fun saveTestMessage(
     command: String,
     repository: MessageRepository,
@@ -367,10 +368,19 @@ private fun saveTestMessage(
     if (text.isEmpty()) return
 
     scope.launch {
+        // Salva a mensagem enviada pelo usuário.
         repository.saveMessage("user", text)
+
+        // Gera uma resposta usando o motor local.
+        val response = LocalResponseEngine.respond(text)
+
+        // Salva a resposta do JARVIS.
+        repository.saveMessage("assistant", response)
+
         onSaved()
     }
 }
+
 
 @Composable
 private fun MessageBubble(
