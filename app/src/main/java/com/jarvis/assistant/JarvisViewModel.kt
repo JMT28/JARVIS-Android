@@ -19,6 +19,7 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
 
     private val preferencesRepository =
         UserPreferencesRepository(application)
+    private val assistantEngine = AssistantEngine()
 
     val messages = messageRepository.messages.stateIn(
         viewModelScope,
@@ -47,5 +48,21 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             messageRepository.deleteHistory()
         }
+    }
+    fun sendMessage(content: String) {
+    val message = content.trim()
+
+    if (message.isBlank()) return
+
+    viewModelScope.launch {
+        messageRepository.saveMessage("user", message)
+
+        val response = assistantEngine.respond(
+            message = message,
+            addressForm = addressForm.value
+        )
+
+        messageRepository.saveMessage("assistant", response)
+    }
     }
 }
