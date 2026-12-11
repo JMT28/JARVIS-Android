@@ -64,7 +64,7 @@ fun JarvisDashboard(
     var tab by remember { mutableIntStateOf(0) }
 
     val addressForm by preferencesRepository.addressForm.collectAsStateWithLifecycle(
-        initialValue = "senhor"
+        initialValue = ""
     )
 
     var addressFormInput by remember {
