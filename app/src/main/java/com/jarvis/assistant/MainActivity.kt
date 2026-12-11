@@ -14,7 +14,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,12 +23,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jarvis.assistant.data.JarvisDatabase
-import com.jarvis.assistant.data.UserPreferencesRepository
-import com.jarvis.assistant.data.MessageRepository
-import kotlinx.coroutines.launch
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 
 private val Bg = Color(0xFF080D16)
 private val Panel = Color(0xFF111B2A)
@@ -58,7 +53,7 @@ fun JarvisDashboard(
     var command by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
 
-        val messages by viewModel.messages.collectAsStateWithLifecycle()
+    val messages by viewModel.messages.collectAsStateWithLifecycle()
 
     val savedAddressForm by viewModel.addressForm.collectAsStateWithLifecycle()
 
@@ -82,12 +77,6 @@ fun JarvisDashboard(
 
     var showClearDialog by remember { mutableStateOf(false) }
 
-    val messages by repository.messages.collectAsStateWithLifecycle(
-        initialValue = emptyList()
-    )
-
-    val scope = rememberCoroutineScope()
-    val assistantEngine = remember { AssistantEngine() }
     val listState = rememberLazyListState()
 
     MaterialTheme(
@@ -320,30 +309,16 @@ fun JarvisDashboard(
                                         ),
                                         keyboardActions = KeyboardActions(
                                             onSend = {
-                                                saveTestMessage(
-                                                    command,
-                                                    repository,
-                                                    assistantEngine,
-                                                    addressFormInput ?: "senhor",
-                                                    scope
-                                                ) {
-                                                    command = ""
-                                                }
+                                                viewModel.sendMessage(command)
+                                                command = ""
                                             }
                                         )
                                     )
 
                                     IconButton(
                                         onClick = {
-                                            saveTestMessage(
-                                                command,
-                                                repository,
-                                                assistantEngine,
-                                                addressFormInput ?: "senhor",
-                                                scope
-                                            ) {
-                                                command = ""
-                                            }
+                                            viewModel.sendMessage(command)
+                                            command = ""
                                         }
                                     ) {
                                         Icon(
@@ -408,10 +383,8 @@ fun JarvisDashboard(
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            scope.launch {
-                                repository.deleteHistory()
-                                showClearDialog = false
-                            }
+                            viewModel.deleteHistory()
+                            showClearDialog = false
                         }
                     ) {
                         Text("Apagar", color = Color.Red)
@@ -431,32 +404,6 @@ fun JarvisDashboard(
                 textContentColor = Muted
             )
         }
-    }
-}
-
-private fun saveTestMessage(
-    command: String,
-    repository: MessageRepository,
-    assistantEngine: AssistantEngine,
-    addressForm: String,
-    scope: kotlinx.coroutines.CoroutineScope,
-    onSaved: () -> Unit
-) {
-    val text = command.trim()
-
-    if (text.isEmpty()) return
-
-    scope.launch {
-        repository.saveMessage("user", text)
-
-        val response = assistantEngine.respond(
-            text,
-            addressForm
-        )
-
-        repository.saveMessage("assistant", response)
-
-        onSaved()
     }
 }
 
