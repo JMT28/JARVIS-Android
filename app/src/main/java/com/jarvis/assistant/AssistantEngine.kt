@@ -7,7 +7,7 @@ class AssistantEngine {
         message: String,
         addressForm: String
     ): String {
-        val response = LocalResponseEngine.respond(message)
+        val response = ResponseRouter.respond(message)
         val treatment = addressForm.trim()
 
         if (treatment.isBlank()) {
