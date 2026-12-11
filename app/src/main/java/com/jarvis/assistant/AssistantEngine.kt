@@ -8,31 +8,37 @@ class AssistantEngine {
         addressForm: String
     ): String {
         val response = LocalResponseEngine.respond(message)
+        val treatment = addressForm.trim()
 
-        return when (addressForm.lowercase()) {
-            "senhor" -> personalizeAsSir(response)
-            else -> response
+        if (treatment.isBlank()) {
+            return response
         }
+
+        return personalizeResponse(response, treatment)
     }
 
-    private fun personalizeAsSir(response: String): String {
+    private fun personalizeResponse(
+        response: String,
+        treatment: String
+    ): String {
         return when {
             response.startsWith("Olá") ->
-                response.replaceFirst("Olá", "Olá, senhor")
+                response.replaceFirst("Olá", "Olá, $treatment")
 
             response.startsWith("Bom dia") ->
-                response.replaceFirst("Bom dia", "Bom dia, senhor")
+                response.replaceFirst("Bom dia", "Bom dia, $treatment")
 
             response.startsWith("Boa tarde") ->
-                response.replaceFirst("Boa tarde", "Boa tarde, senhor")
+                response.replaceFirst("Boa tarde", "Boa tarde, $treatment")
 
             response.startsWith("Boa noite") ->
-                response.replaceFirst("Boa noite", "Boa noite, senhor")
+                response.replaceFirst("Boa noite", "Boa noite, $treatment")
 
             response.startsWith("Disponha") ->
-                response.replaceFirst("Disponha", "Disponha, senhor")
+                response.replaceFirst("Disponha", "Disponha, $treatment")
 
-            else -> "Senhor, $response"
+            else ->
+                "$treatment, ${response.replaceFirstChar { it.lowercase() }}"
         }
     }
 }
