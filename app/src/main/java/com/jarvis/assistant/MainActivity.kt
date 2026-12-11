@@ -238,17 +238,16 @@ fun JarvisDashboard(
                             )
 
                             OutlinedTextField(
-                                value = addressFormInput ?: "",
-                                onValueChange = {
-                                    addressFormInput = it
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                placeholder = {
-                                    Text("Digite seu nome ou tratamento...")
-                                },
-                                singleLine = true,
-                                enabled = addressFormInput != null
-                            )
+    value = addressForm,
+    onValueChange = {
+        viewModel.saveAddressForm(it)
+    },
+    modifier = Modifier.fillMaxWidth(),
+    placeholder = {
+        Text("Digite seu nome ou tratamento...")
+    },
+    singleLine = true
+)
 
                             Text(
                                 "Essa informação será salva automaticamente.",
