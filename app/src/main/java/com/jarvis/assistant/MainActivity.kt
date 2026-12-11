@@ -55,25 +55,7 @@ fun JarvisDashboard(
 
     val messages by viewModel.messages.collectAsStateWithLifecycle()
 
-    val savedAddressForm by viewModel.addressForm.collectAsStateWithLifecycle()
-
-    var addressFormInput by remember {
-        mutableStateOf<String?>(null)
-    }
-
-    LaunchedEffect(savedAddressForm) {
-        if (addressFormInput == null) {
-            addressFormInput = savedAddressForm
-        }
-    }
-
-    LaunchedEffect(addressFormInput) {
-        val value = addressFormInput ?: return@LaunchedEffect
-
-        delay(500)
-
-        viewModel.saveAddressForm(value)
-    }
+    val addressForm by viewModel.addressForm.collectAsStateWithLifecycle()
 
     var showClearDialog by remember { mutableStateOf(false) }
 
@@ -295,25 +277,15 @@ fun JarvisDashboard(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     OutlinedTextField(
-                                        value = command,
-                                        onValueChange = {
-                                            command = it
-                                        },
-                                        modifier = Modifier.weight(1f),
-                                        placeholder = {
-                                            Text("Digite uma mensagem...")
-                                        },
-                                        singleLine = true,
-                                        keyboardOptions = KeyboardOptions(
-                                            imeAction = ImeAction.Send
-                                        ),
-                                        keyboardActions = KeyboardActions(
-                                            onSend = {
-                                                viewModel.sendMessage(command)
-                                                command = ""
-                                            }
-                                        )
-                                    )
+    value = addressForm,
+    onValueChange = { viewModel.saveAddressForm(it) },
+    modifier = Modifier.fillMaxWidth(),
+    placeholder = {
+        Text("Digite seu nome ou tratamento...")
+    },
+    singleLine = true
+)
+                                    
 
                                     IconButton(
                                         onClick = {
