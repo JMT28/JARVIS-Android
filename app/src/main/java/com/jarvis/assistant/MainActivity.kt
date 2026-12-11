@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.delay
 
 private val Bg = Color(0xFF080D16)
 private val Panel = Color(0xFF111B2A)
@@ -40,7 +39,6 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val jarvisViewModel: JarvisViewModel = viewModel()
-
             JarvisDashboard(jarvisViewModel)
         }
     }
@@ -54,7 +52,6 @@ fun JarvisDashboard(
     var tab by remember { mutableIntStateOf(0) }
 
     val messages by viewModel.messages.collectAsStateWithLifecycle()
-
     val addressForm by viewModel.addressForm.collectAsStateWithLifecycle()
 
     var showClearDialog by remember { mutableStateOf(false) }
@@ -238,16 +235,16 @@ fun JarvisDashboard(
                             )
 
                             OutlinedTextField(
-    value = addressForm,
-    onValueChange = {
-        viewModel.saveAddressForm(it)
-    },
-    modifier = Modifier.fillMaxWidth(),
-    placeholder = {
-        Text("Digite seu nome ou tratamento...")
-    },
-    singleLine = true
-)
+                                value = addressForm,
+                                onValueChange = {
+                                    viewModel.saveAddressForm(it)
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                placeholder = {
+                                    Text("Digite seu nome ou tratamento...")
+                                },
+                                singleLine = true
+                            )
 
                             Text(
                                 "Essa informação será salva automaticamente.",
@@ -276,20 +273,34 @@ fun JarvisDashboard(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     OutlinedTextField(
-    value = addressForm,
-    onValueChange = { viewModel.saveAddressForm(it) },
-    modifier = Modifier.fillMaxWidth(),
-    placeholder = {
-        Text("Digite seu nome ou tratamento...")
-    },
-    singleLine = true
-)
-                                    
+                                        value = command,
+                                        onValueChange = {
+                                            command = it
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                        placeholder = {
+                                            Text("Digite uma mensagem...")
+                                        },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(
+                                            imeAction = ImeAction.Send
+                                        ),
+                                        keyboardActions = KeyboardActions(
+                                            onSend = {
+                                                if (command.isNotBlank()) {
+                                                    viewModel.sendMessage(command)
+                                                    command = ""
+                                                }
+                                            }
+                                        )
+                                    )
 
                                     IconButton(
                                         onClick = {
-                                            viewModel.sendMessage(command)
-                                            command = ""
+                                            if (command.isNotBlank()) {
+                                                viewModel.sendMessage(command)
+                                                command = ""
+                                            }
                                         }
                                     ) {
                                         Icon(
