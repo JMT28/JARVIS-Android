@@ -6,15 +6,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,15 +20,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
 import com.jarvis.assistant.data.JarvisDatabase
 import com.jarvis.assistant.data.UserPreferencesRepository
-import com.jarvis.assistant.data.MessageEntity
 import com.jarvis.assistant.data.MessageRepository
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 private val Bg = Color(0xFF080D16)
 private val Panel = Color(0xFF111B2A)
@@ -48,7 +45,9 @@ class MainActivity : ComponentActivity() {
         val repository = MessageRepository(
             JarvisDatabase.getDatabase(applicationContext).messageDao()
         )
-        val preferencesRepository = UserPreferencesRepository(applicationContext)
+
+        val preferencesRepository =
+            UserPreferencesRepository(applicationContext)
 
         setContent {
             JarvisDashboard(repository, preferencesRepository)
@@ -64,25 +63,21 @@ fun JarvisDashboard(
     var command by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
 
-    val addressForm by preferencesRepository.addressForm.collectAsStateWithLifecycle(
-        initialValue = ""
-    )
-
     var addressFormInput by remember {
-    mutableStateOf<String?>(null)
-}
+        mutableStateOf<String?>(null)
+    }
 
-LaunchedEffect(Unit) {
-    addressFormInput = preferencesRepository.addressForm.first()
-}
+    LaunchedEffect(Unit) {
+        addressFormInput = preferencesRepository.addressForm.first()
+    }
 
-LaunchedEffect(addressFormInput) {
-    val value = addressFormInput ?: return@LaunchedEffect
+    LaunchedEffect(addressFormInput) {
+        val value = addressFormInput ?: return@LaunchedEffect
 
-    delay(500)
+        delay(500)
 
-    preferencesRepository.saveAddressForm(value)
-}
+        preferencesRepository.saveAddressForm(value)
+    }
 
     var showClearDialog by remember { mutableStateOf(false) }
 
@@ -150,6 +145,7 @@ LaunchedEffect(addressFormInput) {
                                 fontSize = 25.sp,
                                 fontWeight = FontWeight.Bold
                             )
+
                             Text(
                                 "CENTRAL DE COMANDO  •  V0.1.0",
                                 color = Muted,
@@ -180,6 +176,7 @@ LaunchedEffect(addressFormInput) {
                             "Respostas básicas disponíveis",
                             Modifier.weight(1f)
                         )
+
                         StatusCard(
                             "MEMÓRIA",
                             "LOCAL",
@@ -204,11 +201,13 @@ LaunchedEffect(addressFormInput) {
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.5.sp
                         )
+
                         Text(
                             "Banco de dados local inicializado.",
                             color = Ink,
                             fontSize = 16.sp
                         )
+
                         Text(
                             "Histórico salvo neste dispositivo.",
                             color = Muted,
@@ -243,7 +242,9 @@ LaunchedEffect(addressFormInput) {
 
                             if (messages.isNotEmpty()) {
                                 TextButton(
-                                    onClick = { showClearDialog = true }
+                                    onClick = {
+                                        showClearDialog = true
+                                    }
                                 ) {
                                     Text("Limpar", color = Muted)
                                 }
@@ -265,15 +266,16 @@ LaunchedEffect(addressFormInput) {
                             )
 
                             OutlinedTextField(
-                                
                                 value = addressFormInput ?: "",
-                                onValueChange = { addressFormInput = it },
+                                onValueChange = {
+                                    addressFormInput = it
+                                },
                                 modifier = Modifier.fillMaxWidth(),
                                 placeholder = {
                                     Text("Digite seu nome ou tratamento...")
                                 },
-                                singleLine = true
-                                
+                                singleLine = true,
+                                enabled = addressFormInput != null
                             )
 
                             Text(
@@ -299,10 +301,14 @@ LaunchedEffect(addressFormInput) {
                             }
 
                             if (tab == 0) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     OutlinedTextField(
                                         value = command,
-                                        onValueChange = { command = it },
+                                        onValueChange = {
+                                            command = it
+                                        },
                                         modifier = Modifier.weight(1f),
                                         placeholder = {
                                             Text("Digite uma mensagem...")
@@ -317,9 +323,11 @@ LaunchedEffect(addressFormInput) {
                                                     command,
                                                     repository,
                                                     assistantEngine,
-                                                    addressForm,
+                                                    addressFormInput ?: "senhor",
                                                     scope
-                                                ) { command = "" }
+                                                ) {
+                                                    command = ""
+                                                }
                                             }
                                         )
                                     )
@@ -330,9 +338,11 @@ LaunchedEffect(addressFormInput) {
                                                 command,
                                                 repository,
                                                 assistantEngine,
-                                                addressFormInput ?: "senhor":
+                                                addressFormInput ?: "senhor",
                                                 scope
-                                            ) { command = "" }
+                                            ) {
+                                                command = ""
+                                            }
                                         }
                                     ) {
                                         Icon(
@@ -366,11 +376,13 @@ LaunchedEffect(addressFormInput) {
                             Icons.Default.Mic,
                             Modifier.weight(1f)
                         )
+
                         ModuleCard(
                             "MEMÓRIA",
                             Icons.Default.Memory,
                             Modifier.weight(1f)
                         )
+
                         ModuleCard(
                             "FERRAMENTAS",
                             Icons.Default.Build,
@@ -383,8 +395,12 @@ LaunchedEffect(addressFormInput) {
 
         if (showClearDialog) {
             AlertDialog(
-                onDismissRequest = { showClearDialog = false },
-                title = { Text("Apagar histórico?") },
+                onDismissRequest = {
+                    showClearDialog = false
+                },
+                title = {
+                    Text("Apagar histórico?")
+                },
                 text = {
                     Text("Todas as mensagens salvas neste dispositivo serão apagadas.")
                 },
@@ -402,7 +418,9 @@ LaunchedEffect(addressFormInput) {
                 },
                 dismissButton = {
                     TextButton(
-                        onClick = { showClearDialog = false }
+                        onClick = {
+                            showClearDialog = false
+                        }
                     ) {
                         Text("Cancelar")
                     }
@@ -419,17 +437,21 @@ private fun saveTestMessage(
     command: String,
     repository: MessageRepository,
     assistantEngine: AssistantEngine,
-    addressFormInput ?: "senhor":
+    addressForm: String,
     scope: kotlinx.coroutines.CoroutineScope,
     onSaved: () -> Unit
 ) {
     val text = command.trim()
+
     if (text.isEmpty()) return
 
     scope.launch {
         repository.saveMessage("user", text)
 
-        val response = assistantEngine.respond(text, addressForm)
+        val response = assistantEngine.respond(
+            text,
+            addressForm
+        )
 
         repository.saveMessage("assistant", response)
 
@@ -471,6 +493,7 @@ private fun MessageBubble(
 
         if (saved) {
             Spacer(Modifier.height(5.dp))
+
             Text(
                 "SALVO NO DISPOSITIVO",
                 color = Muted,
@@ -493,9 +516,25 @@ private fun StatusCard(
             .padding(13.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        Text(title, color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-        Text(value, color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Text(detail, color = Muted, fontSize = 10.sp)
+        Text(
+            title,
+            color = Muted,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            value,
+            color = Cyan,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            detail,
+            color = Muted,
+            fontSize = 10.sp
+        )
     }
 }
 
@@ -512,7 +551,14 @@ private fun ModuleCard(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(icon, null, tint = Blue)
+
         Spacer(Modifier.height(7.dp))
-        Text(title, color = Ink, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+
+        Text(
+            title,
+            color = Ink,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
