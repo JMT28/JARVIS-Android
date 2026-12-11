@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -231,12 +232,39 @@ fun JarvisDashboard(
                         }
 
                         if (tab == 2) {
-                            Text(
-                                "O histórico fica armazenado localmente no aplicativo.",
-                                color = Muted,
-                                fontSize = 13.sp
-                            )
-                        } else {
+    Text(
+        "PERSONALIZAÇÃO",
+        color = Cyan,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold
+    )
+
+    Text(
+        "Como devo chamar você?",
+        color = Ink,
+        fontSize = 15.sp
+    )
+
+    OutlinedTextField(
+        value = addressForm,
+        onValueChange = { value ->
+            scope.launch {
+                preferencesRepository.saveAddressForm(value)
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = {
+            Text("Digite seu nome ou tratamento...")
+        },
+        singleLine = true
+    )
+
+    Text(
+        "Essa informação será salva automaticamente.",
+        color = Muted,
+        fontSize = 11.sp
+    )
+} else {
                             if (messages.isEmpty()) {
                                 MessageBubble(
                                     role = "assistant",
