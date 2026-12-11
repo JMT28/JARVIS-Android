@@ -30,4 +30,21 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
         SharingStarted.WhileSubscribed(5000),
         "senhor"
     )
+        fun saveMessage(role: String, content: String) {
+        viewModelScope.launch {
+            messageRepository.saveMessage(role, content)
+        }
+    }
+
+    fun saveAddressForm(value: String) {
+        viewModelScope.launch {
+            preferencesRepository.saveAddressForm(value)
+        }
+    }
+
+    fun deleteHistory() {
+        viewModelScope.launch {
+            messageRepository.deleteHistory()
+        }
+    }
 }
