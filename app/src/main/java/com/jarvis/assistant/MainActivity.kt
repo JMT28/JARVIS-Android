@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -68,16 +69,20 @@ fun JarvisDashboard(
     )
 
     var addressFormInput by remember {
-        mutableStateOf(addressForm)
-    }
+    mutableStateOf<String?>(null)
+}
 
-    LaunchedEffect(addressFormInput) {
-        delay(500)
+LaunchedEffect(Unit) {
+    addressFormInput = preferencesRepository.addressForm.first()
+}
 
-        if (addressFormInput != addressForm) {
-            preferencesRepository.saveAddressForm(addressFormInput)
-        }
-    }
+LaunchedEffect(addressFormInput) {
+    val value = addressFormInput ?: return@LaunchedEffect
+
+    delay(500)
+
+    preferencesRepository.saveAddressForm(value)
+}
 
     var showClearDialog by remember { mutableStateOf(false) }
 
@@ -261,7 +266,7 @@ fun JarvisDashboard(
 
                             OutlinedTextField(
                                 
-                                value = addressFormInput,
+                                value = addressFormInput ?: "",
                                 onValueChange = { addressFormInput = it },
                                 modifier = Modifier.fillMaxWidth(),
                                 placeholder = {
@@ -325,7 +330,7 @@ fun JarvisDashboard(
                                                 command,
                                                 repository,
                                                 assistantEngine,
-                                                addressForm,
+                                                addressFormInput ?: "senhor":
                                                 scope
                                             ) { command = "" }
                                         }
@@ -414,7 +419,7 @@ private fun saveTestMessage(
     command: String,
     repository: MessageRepository,
     assistantEngine: AssistantEngine,
-    addressForm: String,
+    addressFormInput ?: "senhor":
     scope: kotlinx.coroutines.CoroutineScope,
     onSaved: () -> Unit
 ) {
