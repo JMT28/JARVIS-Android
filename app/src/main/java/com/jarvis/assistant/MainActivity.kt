@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,6 +30,7 @@ import com.jarvis.assistant.data.UserPreferencesRepository
 import com.jarvis.assistant.data.MessageEntity
 import com.jarvis.assistant.data.MessageRepository
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 private val Bg = Color(0xFF080D16)
 private val Panel = Color(0xFF111B2A)
@@ -60,9 +62,23 @@ fun JarvisDashboard(
 ) {
     var command by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
+
     val addressForm by preferencesRepository.addressForm.collectAsStateWithLifecycle(
-    initialValue = "senhor"
-)
+        initialValue = "senhor"
+    )
+
+    var addressFormInput by remember {
+        mutableStateOf(addressForm)
+    }
+
+    LaunchedEffect(addressFormInput) {
+        delay(500)
+
+        if (addressFormInput != addressForm) {
+            preferencesRepository.saveAddressForm(addressFormInput)
+        }
+    }
+
     var showClearDialog by remember { mutableStateOf(false) }
 
     val messages by repository.messages.collectAsStateWithLifecycle(
@@ -230,39 +246,35 @@ fun JarvisDashboard(
                         }
 
                         if (tab == 2) {
-    Text(
-        "PERSONALIZAÇÃO",
-        color = Cyan,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold
-    )
+                            Text(
+                                "PERSONALIZAÇÃO",
+                                color = Cyan,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
 
-    Text(
-        "Como devo chamar você?",
-        color = Ink,
-        fontSize = 15.sp
-    )
+                            Text(
+                                "Como devo chamar você?",
+                                color = Ink,
+                                fontSize = 15.sp
+                            )
 
-    OutlinedTextField(
-        value = addressForm,
-        onValueChange = { value ->
-            scope.launch {
-                preferencesRepository.saveAddressForm(value)
-            }
-        },
-        modifier = Modifier.fillMaxWidth(),
-        placeholder = {
-            Text("Digite seu nome ou tratamento...")
-        },
-        singleLine = true
-    )
+                            OutlinedTextField(
+                                value = addressFormInput,
+                                onValueChange = { addressFormInput = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                placeholder = {
+                                    Text("Digite seu nome ou tratamento...")
+                                },
+                                singleLine = true
+                            )
 
-    Text(
-        "Essa informação será salva automaticamente.",
-        color = Muted,
-        fontSize = 11.sp
-    )
-} else {
+                            Text(
+                                "Essa informação será salva automaticamente.",
+                                color = Muted,
+                                fontSize = 11.sp
+                            )
+                        } else {
                             if (messages.isEmpty()) {
                                 MessageBubble(
                                     role = "assistant",
@@ -396,7 +408,6 @@ fun JarvisDashboard(
     }
 }
 
-
 private fun saveTestMessage(
     command: String,
     repository: MessageRepository,
@@ -418,7 +429,6 @@ private fun saveTestMessage(
         onSaved()
     }
 }
-
 
 @Composable
 private fun MessageBubble(
