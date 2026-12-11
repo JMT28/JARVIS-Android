@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,33 +43,33 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val repository = MessageRepository(
-            JarvisDatabase.getDatabase(applicationContext).messageDao()
-        )
-
-        val preferencesRepository =
-            UserPreferencesRepository(applicationContext)
-
         setContent {
-            JarvisDashboard(repository, preferencesRepository)
+            val jarvisViewModel: JarvisViewModel = viewModel()
+
+            JarvisDashboard(jarvisViewModel)
         }
     }
 }
 
 @Composable
 fun JarvisDashboard(
-    repository: MessageRepository,
-    preferencesRepository: UserPreferencesRepository
+    viewModel: JarvisViewModel
 ) {
     var command by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
+
+        val messages by viewModel.messages.collectAsStateWithLifecycle()
+
+    val savedAddressForm by viewModel.addressForm.collectAsStateWithLifecycle()
 
     var addressFormInput by remember {
         mutableStateOf<String?>(null)
     }
 
-    LaunchedEffect(Unit) {
-        addressFormInput = preferencesRepository.addressForm.first()
+    LaunchedEffect(savedAddressForm) {
+        if (addressFormInput == null) {
+            addressFormInput = savedAddressForm
+        }
     }
 
     LaunchedEffect(addressFormInput) {
@@ -76,7 +77,7 @@ fun JarvisDashboard(
 
         delay(500)
 
-        preferencesRepository.saveAddressForm(value)
+        viewModel.saveAddressForm(value)
     }
 
     var showClearDialog by remember { mutableStateOf(false) }
