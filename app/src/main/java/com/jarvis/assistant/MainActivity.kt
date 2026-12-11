@@ -64,7 +64,7 @@ fun JarvisDashboard(
     var tab by remember { mutableIntStateOf(0) }
 
     val addressForm by preferencesRepository.addressForm.collectAsStateWithLifecycle(
-        initialValue = addressForm
+        
     )
 
     var addressFormInput by remember {
@@ -260,6 +260,7 @@ fun JarvisDashboard(
                             )
 
                             OutlinedTextField(
+                                
                                 value = addressFormInput,
                                 onValueChange = { addressFormInput = it },
                                 modifier = Modifier.fillMaxWidth(),
@@ -267,6 +268,7 @@ fun JarvisDashboard(
                                     Text("Digite seu nome ou tratamento...")
                                 },
                                 singleLine = true
+                                initialValue = addressForm
                             )
 
                             Text(
