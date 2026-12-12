@@ -15,6 +15,11 @@ import kotlinx.coroutines.launch
 
 class JarvisViewModel(application: Application) : AndroidViewModel(application) {
 
+    fun saveApiToken(token: String) {
+    viewModelScope.launch {
+        secureTokenStore.saveToken(token.trim())
+    }
+    }
     private val database = JarvisDatabase.getDatabase(application)
 
     private val memoryManager =
@@ -28,6 +33,8 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
 
     private val preferencesRepository =
         UserPreferencesRepository(application)
+    private val secureTokenStore =
+        SecureTokenStore(application)
 
     private val reminderManager =
         ReminderManager(application)
