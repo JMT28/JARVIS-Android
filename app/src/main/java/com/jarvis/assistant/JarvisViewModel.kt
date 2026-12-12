@@ -20,6 +20,9 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
         secureTokenStore.saveToken(token.trim())
     }
     }
+    fun hasApiToken(): Boolean {
+    return secureTokenStore.getToken() != null
+    }
     private val database = JarvisDatabase.getDatabase(application)
 
     private val memoryManager =
