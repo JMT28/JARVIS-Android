@@ -3,18 +3,26 @@ package com.jarvis.assistant
 class LocalToolProvider {
 
     fun execute(message: String): String? {
+fun execute(message: String): String? {
 
-        val text = message.trim().lowercase()
+    val text = message.trim().lowercase()
 
-        val complexPower =
-    ComplexNumberCommandParser.parsePower(calculationText)
+    val calculationText = text
+        .removePrefix("calcule")
+        .removePrefix("quanto é")
+        .removePrefix("quanto e")
+        .trim()
 
-if (complexPower != null) {
-    return try {
-        val result = complexPower.first.pow(complexPower.second)
-        "O resultado é ${result.format()}."
-    } catch (e: ArithmeticException) {
-        "Não é possível calcular essa potência."
+    val complexPower =
+        ComplexNumberCommandParser.parsePower(calculationText)
+
+    if (complexPower != null) {
+        return try {
+            val result = complexPower.first.pow(complexPower.second)
+            "O resultado é ${result.format()}."
+        } catch (e: ArithmeticException) {
+            "Não é possível calcular essa potência."
+        }
     }
 }
 
