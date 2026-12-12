@@ -6,6 +6,19 @@ object ResponseRouter {
         LocalResponseProvider()
 
     suspend fun respond(message: String): String {
-        return localProvider.respond(message)
+
+        val commandType = CommandClassifier.classify(message)
+
+        return when (commandType) {
+
+            CommandType.LOCAL_TOOL ->
+                localProvider.respond(message)
+
+            CommandType.AI_CONVERSATION ->
+                localProvider.respond(message)
+
+            CommandType.PROGRAMMER_AGENT ->
+                localProvider.respond(message)
+        }
     }
 }
