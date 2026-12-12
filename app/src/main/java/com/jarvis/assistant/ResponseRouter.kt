@@ -5,6 +5,9 @@ object ResponseRouter {
     private val localProvider: ResponseProvider =
         LocalResponseProvider()
 
+    private val localToolProvider =
+        LocalToolProvider()
+
     suspend fun respond(message: String): String {
 
         val commandType = CommandClassifier.classify(message)
@@ -12,7 +15,8 @@ object ResponseRouter {
         return when (commandType) {
 
             CommandType.LOCAL_TOOL ->
-                localProvider.respond(message)
+                localToolProvider.execute(message)
+                    ?: localProvider.respond(message)
 
             CommandType.AI_CONVERSATION ->
                 localProvider.respond(message)
