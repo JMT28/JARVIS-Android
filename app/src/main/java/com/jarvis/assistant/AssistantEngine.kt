@@ -1,13 +1,18 @@
-
 package com.jarvis.assistant
 
-class AssistantEngine {
+class AssistantEngine(
+    private val reminderHandler: ReminderCommandHandler? = null
+) {
 
     suspend fun respond(
         message: String,
         addressForm: String
     ): String {
-        val response = ResponseRouter.respond(message)
+        val response = ResponseRouter.respond(
+            message = message,
+            reminderHandler = reminderHandler
+        )
+
         val treatment = addressForm.trim()
 
         if (treatment.isBlank()) {
