@@ -35,4 +35,16 @@ class ReminderManager(context: Context) {
 
         return scheduler.schedule(savedReminder)
     }
+    fun observeReminders(): kotlinx.coroutines.flow.Flow<List<ReminderEntity>> {
+    return reminderDao.observeAll()
+}
+
+suspend fun cancelReminder(id: Int): Boolean {
+    val reminder = reminderDao.getById(id) ?: return false
+
+    scheduler.cancel(id)
+    reminderDao.delete(reminder)
+
+    return true
+}
 }
