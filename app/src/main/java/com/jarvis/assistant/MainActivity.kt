@@ -14,6 +14,12 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +56,23 @@ fun JarvisDashboard(
 ) {
     var command by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+
+var notificationPermissionGranted by remember {
+    mutableStateOf(
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        context.checkSelfPermission(
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+    )
+}
+
+val notificationPermissionLauncher =
+    rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        notificationPermissionGranted = granted
+    }
 
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     val addressForm by viewModel.addressForm.collectAsStateWithLifecycle()
@@ -182,6 +205,23 @@ fun JarvisDashboard(
                             color = Muted,
                             fontSize = 12.sp
                         )
+                        if (!notificationPermissionGranted) {
+    Button(
+        onClick = {
+            notificationPermissionLauncher.launch(
+                Manifest.permission.POST_NOTIFICATIONS
+            )
+        }
+    ) {
+        Text("Ativar notificações")
+    }
+} else {
+    Text(
+        "Notificações autorizadas.",
+        color = Color(0xFF5CE0B0),
+        fontSize = 12.sp
+    )
+                        }
                     }
                 }
 
