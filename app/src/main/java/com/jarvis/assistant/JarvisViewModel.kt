@@ -48,6 +48,9 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
     private val _isConnecting = MutableStateFlow(false)
     val isConnecting = _isConnecting.asStateFlow()
 
+    private val _lastProvider = MutableStateFlow<String?>(null)
+    val lastProvider = _lastProvider.asStateFlow()
+
     val messages = messageRepository.messages.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
@@ -90,7 +93,10 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
             val onlineProvider = token?.let {
                 RenderResponseProvider(
                     baseUrl = JarvisConfig.BASE_URL,
-                    apiToken = it
+                    apiToken = it,
+                    onProviderDetected = { provider ->
+                        _lastProvider.value = provider
+                    }
                 )
             }
 
@@ -100,6 +106,10 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
 
             _isConnecting.value =
                 onlineProvider != null && isOnlineConversation
+
+            if (isOnlineConversation) {
+                _lastProvider.value = null
+            }
 
             val response = try {
                 assistantEngine.respond(
