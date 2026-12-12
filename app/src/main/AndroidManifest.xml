@@ -5,9 +5,11 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
-        android:allowBackup="false"
-        android:label="JARVIS"
-        android:supportsRtl="true">
+    android:allowBackup="false"
+    android:label="J.A.R.V.I.S"
+    android:supportsRtl="true"
+    android:icon="@drawable/jarvis_logo"
+    android:roundIcon="@drawable/jarvis_logo">
 
         <receiver
     android:name=".ReminderReceiver"
