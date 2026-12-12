@@ -12,7 +12,8 @@ import java.util.concurrent.TimeUnit
 
 class RenderResponseProvider(
     private val baseUrl: String,
-    private val apiToken: String
+    private val apiToken: String,
+    private val onProviderDetected: ((String) -> Unit)? = null
 ) : ResponseProvider {
 
     private val client = OkHttpClient.Builder()
@@ -57,11 +58,23 @@ class RenderResponseProvider(
                 }
 
                 try {
-                    JSONObject(responseBody).getString("response")
+                    val result = JSONObject(responseBody)
+
+                    val provider = result.optString("provider")
+
+                    if (provider == "groq" || provider == "openrouter") {
+                        onProviderDetected?.invoke(provider)
+                    }
+
+                    result.getString("response")
+
                 } catch (e: Exception) {
-                    throw Exception(
-                        "O servidor respondeu, mas não retornou uma resposta válida."
-                    )
+                    if (e is org.json.JSONException) {
+                        throw Exception(
+                            "O servidor respondeu, mas não retornou uma resposta válida."
+                        )
+                    }
+                    throw e
                 }
             }
         }
