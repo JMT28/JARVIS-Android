@@ -8,15 +8,20 @@ object ResponseRouter {
     private val localToolProvider =
         LocalToolProvider()
 
-    suspend fun respond(message: String): String {
+    suspend fun respond(
+        message: String,
+        reminderHandler: ReminderCommandHandler? = null
+    ): String {
 
         val commandType = CommandClassifier.classify(message)
 
         return when (commandType) {
 
             CommandType.LOCAL_TOOL ->
-                localToolProvider.execute(message)
-                    ?: localProvider.respond(message)
+                localToolProvider.execute(
+                    message = message,
+                    reminderHandler = reminderHandler
+                ) ?: localProvider.respond(message)
 
             CommandType.AI_CONVERSATION ->
                 localProvider.respond(message)
