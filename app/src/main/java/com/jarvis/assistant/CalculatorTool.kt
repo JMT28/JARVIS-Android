@@ -11,6 +11,7 @@ object CalculatorTool {
         val result = when (operator) {
             '+' -> firstNumber + secondNumber
             '-' -> firstNumber - secondNumber
+            '%' -> (firstNumber / 100) * secondNumber
             '*' -> firstNumber * secondNumber
             '/' -> {
                 if (secondNumber == 0.0) {
