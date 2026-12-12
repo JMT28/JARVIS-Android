@@ -187,8 +187,8 @@ fun JarvisDashboard(
             painter = painterResource(id = R.drawable.jarvis_logo),
             contentDescription = "Logo do JARVIS",
             modifier = Modifier
-                .width(150.dp)
-                .height(110.dp),
+                .width(70.dp)
+                .height(70.dp),
             contentScale = ContentScale.Fit
         )
 
