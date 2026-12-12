@@ -47,6 +47,7 @@ private val Muted = Color(0xFF8EA2BA)
 private val Ink = Color(0xFFEAF4FF)
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -64,9 +65,10 @@ fun JarvisDashboard(
     var command by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
     var apiToken by remember { mutableStateOf("") }
+
     var tokenSaved by remember {
-    mutableStateOf(viewModel.hasApiToken())
-}
+        mutableStateOf(viewModel.hasApiToken())
+    }
 
     val context = LocalContext.current
 
@@ -120,6 +122,7 @@ fun JarvisDashboard(
 
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     val addressForm by viewModel.addressForm.collectAsStateWithLifecycle()
+    val isConnecting by viewModel.isConnecting.collectAsStateWithLifecycle()
 
     var showClearDialog by remember { mutableStateOf(false) }
 
@@ -168,6 +171,7 @@ fun JarvisDashboard(
                 contentPadding = PaddingValues(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+
                 item {
                     Row(
                         Modifier.fillMaxWidth(),
@@ -250,8 +254,6 @@ fun JarvisDashboard(
                             fontSize = 12.sp
                         )
 
-                        // Permissão de notificações
-
                         if (!notificationPermissionGranted) {
                             Button(
                                 onClick = {
@@ -269,8 +271,6 @@ fun JarvisDashboard(
                                 fontSize = 12.sp
                             )
                         }
-
-                        // Permissão de alarmes exatos
 
                         if (!exactAlarmPermissionGranted) {
                             Button(
@@ -333,6 +333,7 @@ fun JarvisDashboard(
                         }
 
                         if (tab == 2) {
+
                             Text(
                                 "PERSONALIZAÇÃO",
                                 color = Cyan,
@@ -345,46 +346,48 @@ fun JarvisDashboard(
                                 color = Ink,
                                 fontSize = 15.sp
                             )
+
                             Divider(color = Muted.copy(alpha = 0.3f))
 
-Text(
-    "CONEXÃO COM O SERVIDOR",
-    color = Cyan,
-    fontSize = 11.sp,
-    fontWeight = FontWeight.Bold
-)
+                            Text(
+                                "CONEXÃO COM O SERVIDOR",
+                                color = Cyan,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
 
-OutlinedTextField(
-    value = apiToken,
-    onValueChange = { apiToken = it },
-    modifier = Modifier.fillMaxWidth(),
-    label = { Text("Token de acesso") },
-    placeholder = { Text("Cole seu token aqui") },
-    singleLine = true,
-    visualTransformation = PasswordVisualTransformation(),
-    keyboardOptions = KeyboardOptions(
-        keyboardType = KeyboardType.Password
-    )
-)
+                            OutlinedTextField(
+                                value = apiToken,
+                                onValueChange = { apiToken = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Token de acesso") },
+                                placeholder = { Text("Cole seu token aqui") },
+                                singleLine = true,
+                                visualTransformation = PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Password
+                                )
+                            )
 
-Button(
-    onClick = {
-        if (apiToken.isNotBlank()) {
-            viewModel.saveApiToken(apiToken)
-            apiToken = ""
-            tokenSaved = true
-        }
-    },
-    enabled = apiToken.isNotBlank()
-) {
-    Text("Salvar token")
-}
+                            Button(
+                                onClick = {
+                                    if (apiToken.isNotBlank()) {
+                                        viewModel.saveApiToken(apiToken)
+                                        apiToken = ""
+                                        tokenSaved = true
+                                    }
+                                },
+                                enabled = apiToken.isNotBlank()
+                            ) {
+                                Text("Salvar token")
+                            }
 
-Text(
-    if (tokenSaved) "Token cadastrado." else "Token não configurado.",
-    color = if (tokenSaved) Color(0xFF5CE0B0) else Muted,
-    fontSize = 12.sp
-)
+                            Text(
+                                if (tokenSaved) "Token cadastrado."
+                                else "Token não configurado.",
+                                color = if (tokenSaved) Color(0xFF5CE0B0) else Muted,
+                                fontSize = 12.sp
+                            )
 
                             OutlinedTextField(
                                 value = addressForm,
@@ -403,7 +406,9 @@ Text(
                                 color = Muted,
                                 fontSize = 11.sp
                             )
+
                         } else {
+
                             if (messages.isEmpty()) {
                                 MessageBubble(
                                     role = "assistant",
@@ -418,6 +423,14 @@ Text(
                                         saved = true
                                     )
                                 }
+                            }
+
+                            if (tab == 0 && isConnecting) {
+                                MessageBubble(
+                                    role = "assistant",
+                                    content = "Estou acordando, senhor...",
+                                    saved = false
+                                )
                             }
 
                             if (tab == 0) {
