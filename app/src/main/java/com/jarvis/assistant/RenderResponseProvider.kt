@@ -8,13 +8,19 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
+import java.util.concurrent.TimeUnit
 
 class RenderResponseProvider(
     private val baseUrl: String,
     private val apiToken: String
 ) : ResponseProvider {
 
-    private val client = OkHttpClient()
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(90, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(100, TimeUnit.SECONDS)
+        .build()
 
     override suspend fun respond(message: String): String =
         withContext(Dispatchers.IO) {
@@ -33,16 +39,30 @@ class RenderResponseProvider(
                 .build()
 
             client.newCall(request).execute().use { response ->
+
                 val responseBody = response.body?.string().orEmpty()
 
                 if (!response.isSuccessful) {
-                    val error = JSONObject(responseBody)
-                        .optString("error", "Erro na comunicação com o JARVIS.")
+                    val error = try {
+                        JSONObject(responseBody)
+                            .optString(
+                                "error",
+                                "Erro na comunicação com o JARVIS."
+                            )
+                    } catch (e: Exception) {
+                        "Servidor retornou um erro HTTP ${response.code}."
+                    }
 
                     throw Exception(error)
                 }
 
-                JSONObject(responseBody).getString("response")
+                try {
+                    JSONObject(responseBody).getString("response")
+                } catch (e: Exception) {
+                    throw Exception(
+                        "O servidor respondeu, mas não retornou uma resposta válida."
+                    )
+                }
             }
         }
 }
