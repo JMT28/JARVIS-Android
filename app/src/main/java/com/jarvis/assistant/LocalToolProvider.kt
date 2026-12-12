@@ -3,9 +3,16 @@ package com.jarvis.assistant
 
 class LocalToolProvider {
 
-    fun execute(message: String): String? {
+    suspend fun execute(
+    message: String,
+    reminderHandler: ReminderCommandHandler? = null
+): String? {
 
         val text = message.trim().lowercase()
+
+        reminderHandler?.handle(message)?.let {
+    return it
+        }
 
         val calculationText = text
             .removePrefix("calcule")
