@@ -14,6 +14,31 @@ object ComplexNumberCommandParser {
     private val expressionRegex = Regex(
         """^$component\s*([+*/-])\s*$component$"""
     )
+    private val powerRegex = Regex(
+    """^\(\s*(-?\d+(?:[.,]\d+)?)\s*([+-])\s*(\d+(?:[.,]\d+)?)i\s*\)\s*\^\s*(-?\d+)$"""
+)
+
+fun parsePower(message: String): Pair<ComplexNumber, Int>? {
+    val match = powerRegex.matchEntire(message.trim().lowercase())
+        ?: return null
+
+    fun decimal(value: String): Double? =
+        value.replace(',', '.').toDoubleOrNull()
+
+    val real = decimal(match.groupValues[1]) ?: return null
+    val imaginary = decimal(match.groupValues[3]) ?: return null
+    val sign = match.groupValues[2]
+    val exponent = match.groupValues[4].toIntOrNull() ?: return null
+
+    if (exponent !in -100..100) return null
+
+    val base = ComplexNumber(
+        real,
+        if (sign == "-") -imaginary else imaginary
+    )
+
+    return Pair(base, exponent)
+}
 
     fun parse(message: String): ComplexCalculationRequest? {
         val text = message.trim().lowercase()
