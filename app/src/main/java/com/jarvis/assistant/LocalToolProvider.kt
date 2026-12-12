@@ -6,6 +6,18 @@ class LocalToolProvider {
 
         val text = message.trim().lowercase()
 
+        val complexPower =
+    ComplexNumberCommandParser.parsePower(calculationText)
+
+if (complexPower != null) {
+    return try {
+        val result = complexPower.first.pow(complexPower.second)
+        "O resultado é ${result.format()}."
+    } catch (e: ArithmeticException) {
+        "Não é possível calcular essa potência."
+    }
+}
+
         val calculationText = text
             .removePrefix("calcule")
             .removePrefix("quanto é")
