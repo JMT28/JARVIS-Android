@@ -13,9 +13,9 @@ object CommandClassifier {
 
             text == "que horas são?" ||
             text.startsWith("raiz de ") ||
-            text.startsWith("raiz quadrada de ")
+            text.startsWith("raiz quadrada de ") ||
             text.startsWith("a raiz de ") ||
-            text.startsWith("a raiz quadrada de ")
+            text.startsWith("a raiz quadrada de ") ||
             text == "que dia é hoje?" ||
             text.startsWith("calcule ") ||
             text.startsWith("quanto é ") ->
