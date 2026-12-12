@@ -14,27 +14,35 @@ class ReminderManager(context: Context) {
         ReminderScheduler(context)
 
     suspend fun createReminder(
-        title: String,
-        triggerAtMillis: Long
-    ): Boolean {
+    title: String,
+    triggerAtMillis: Long
+): Boolean {
 
-        if (triggerAtMillis <= System.currentTimeMillis()) {
-            return false
-        }
-
-        val reminder = ReminderEntity(
-            title = title,
-            triggerAtMillis = triggerAtMillis
-        )
-
-        val generatedId = reminderDao.insert(reminder)
-
-        val savedReminder = reminder.copy(
-            id = generatedId.toInt()
-        )
-
-        return scheduler.schedule(savedReminder)
+    if (triggerAtMillis <= System.currentTimeMillis()) {
+        return false
     }
+
+    val reminder = ReminderEntity(
+        title = title,
+        triggerAtMillis = triggerAtMillis
+    )
+
+    val generatedId = reminderDao.insert(reminder)
+
+    val savedReminder = reminder.copy(
+        id = generatedId.toInt()
+    )
+
+    val scheduled = scheduler.schedule(savedReminder)
+
+    if (!scheduled) {
+        reminderDao.deleteById(savedReminder.id)
+        return false
+    }
+
+    return true
+    }
+    
     fun observeReminders(): kotlinx.coroutines.flow.Flow<List<ReminderEntity>> {
     return reminderDao.observeAll()
 }
