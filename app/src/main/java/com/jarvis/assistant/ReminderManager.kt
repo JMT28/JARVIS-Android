@@ -1,0 +1,38 @@
+
+package com.jarvis.assistant
+
+import android.content.Context
+import com.jarvis.assistant.data.JarvisDatabase
+import com.jarvis.assistant.data.ReminderEntity
+
+class ReminderManager(context: Context) {
+
+    private val reminderDao =
+        JarvisDatabase.getDatabase(context).reminderDao()
+
+    private val scheduler =
+        ReminderScheduler(context)
+
+    suspend fun createReminder(
+        title: String,
+        triggerAtMillis: Long
+    ): Boolean {
+
+        if (triggerAtMillis <= System.currentTimeMillis()) {
+            return false
+        }
+
+        val reminder = ReminderEntity(
+            title = title,
+            triggerAtMillis = triggerAtMillis
+        )
+
+        val generatedId = reminderDao.insert(reminder)
+
+        val savedReminder = reminder.copy(
+            id = generatedId.toInt()
+        )
+
+        return scheduler.schedule(savedReminder)
+    }
+}
