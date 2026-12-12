@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ReminderDao {
@@ -13,6 +14,9 @@ interface ReminderDao {
 
     @Query("SELECT * FROM reminders ORDER BY triggerAtMillis ASC")
     suspend fun getAll(): List<ReminderEntity>
+
+    @Query("SELECT * FROM reminders ORDER BY triggerAtMillis ASC")
+    fun observeAll(): Flow<List<ReminderEntity>>
 
     @Query("SELECT * FROM reminders WHERE id = :id LIMIT 1")
     suspend fun getById(id: Int): ReminderEntity?
