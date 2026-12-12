@@ -11,6 +11,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import android.os.Build
 import android.os.Bundle
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -173,39 +176,30 @@ fun JarvisDashboard(
             ) {
 
                 item {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                "J.A.R.V.I.S.",
-                                color = Ink,
-                                fontSize = 25.sp,
-                                fontWeight = FontWeight.Bold
-                            )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.jarvis_logo),
+            contentDescription = "Logo do JARVIS",
+            modifier = Modifier
+                .width(150.dp)
+                .height(110.dp),
+            contentScale = ContentScale.Fit
+        )
 
-                            Text(
-                                "CENTRAL DE COMANDO  •  V0.1.0",
-                                color = Muted,
-                                fontSize = 10.sp,
-                                letterSpacing = 1.2.sp
-                            )
-                        }
-
-                        Surface(
-                            color = Color(0xFF12382F),
-                            shape = RoundedCornerShape(50)
-                        ) {
-                            Text(
-                                "● INTERFACE ATIVA",
-                                color = Color(0xFF5CE0B0),
-                                fontSize = 10.sp,
-                                modifier = Modifier.padding(10.dp)
-                            )
-                        }
-                    }
+        Text(
+            "J.A.R.V.I.S.",
+            color = Ink,
+            fontSize = 25.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 2.sp
+        )
+    }
                 }
 
                 item {
