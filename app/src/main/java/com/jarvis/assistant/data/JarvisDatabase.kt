@@ -7,13 +7,16 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.jarvis.assistant.memory.MemoryEntity
+import com.jarvis.assistant.memory.MemoryDao
 
 @Database(
     entities = [
         MessageEntity::class,
-        ReminderEntity::class
+        ReminderEntity::class,
+        MemoryEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class JarvisDatabase : RoomDatabase() {
@@ -21,6 +24,8 @@ abstract class JarvisDatabase : RoomDatabase() {
     abstract fun messageDao(): MessageDao
 
     abstract fun reminderDao(): ReminderDao
+
+    abstract fun memoryDao(): MemoryDao
 
     companion object {
 
@@ -38,6 +43,22 @@ abstract class JarvisDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS memories (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        content TEXT NOT NULL,
+                        category TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: JarvisDatabase? = null
 
@@ -48,7 +69,10 @@ abstract class JarvisDatabase : RoomDatabase() {
                     JarvisDatabase::class.java,
                     "jarvis_database"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(
+                        MIGRATION_1_2,
+                        MIGRATION_2_3
+                    )
                     .build()
 
                 INSTANCE = instance
