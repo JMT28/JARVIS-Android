@@ -9,11 +9,19 @@ data class CalculationRequest(
 object CalculatorCommandParser {
 
     private val expressionRegex = Regex(
-        """^(-?\d+(?:[.,]\d+)?)\s*([+\-*/x×÷])\s*(-?\d+(?:[.,]\d+)?)$"""
+        """^(-?\d+(?:[.,]\d+)?)\s*([+\-*/x×÷^])\s*(-?\d+(?:[.,]\d+)?)$"""
     )
 
     private val percentageRegex = Regex(
         """^(-?\d+(?:[.,]\d+)?)\s*%\s*de\s*(-?\d+(?:[.,]\d+)?)$"""
+    )
+
+    private val rootRegex = Regex(
+        """^raiz(?: quadrada)? de\s*(-?\d+(?:[.,]\d+)?)$"""
+    )
+
+    private val powerTextRegex = Regex(
+        """^(-?\d+(?:[.,]\d+)?)\s+elevado a\s*(-?\d+(?:[.,]\d+)?)$"""
     )
 
     fun parse(message: String): CalculationRequest? {
@@ -27,6 +35,30 @@ object CalculatorCommandParser {
             .removeSuffix("?")
             .trim()
 
+        val rootMatch = rootRegex.matchEntire(text)
+
+        if (rootMatch != null) {
+            val number = rootMatch.groupValues[1]
+                .replace(',', '.')
+                .toDoubleOrNull() ?: return null
+
+            return CalculationRequest(number, 0.0, '√')
+        }
+
+        val powerTextMatch = powerTextRegex.matchEntire(text)
+
+        if (powerTextMatch != null) {
+            val base = powerTextMatch.groupValues[1]
+                .replace(',', '.')
+                .toDoubleOrNull() ?: return null
+
+            val exponent = powerTextMatch.groupValues[2]
+                .replace(',', '.')
+                .toDoubleOrNull() ?: return null
+
+            return CalculationRequest(base, exponent, '^')
+        }
+
         val percentageMatch = percentageRegex.matchEntire(text)
 
         if (percentageMatch != null) {
@@ -38,11 +70,7 @@ object CalculatorCommandParser {
                 .replace(',', '.')
                 .toDoubleOrNull() ?: return null
 
-            return CalculationRequest(
-                percentage,
-                value,
-                '%'
-            )
+            return CalculationRequest(percentage, value, '%')
         }
 
         val match = expressionRegex.matchEntire(text)
@@ -62,10 +90,6 @@ object CalculatorCommandParser {
             .replace(',', '.')
             .toDoubleOrNull() ?: return null
 
-        return CalculationRequest(
-            firstNumber,
-            secondNumber,
-            operator
-        )
+        return CalculationRequest(firstNumber, secondNumber, operator)
     }
 }
