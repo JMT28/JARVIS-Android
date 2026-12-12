@@ -1,35 +1,44 @@
+
 package com.jarvis.assistant
 
 import android.app.Application
-import kotlinx.coroutines.launch
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.jarvis.assistant.memory.MemoryManager
 import com.jarvis.assistant.data.JarvisDatabase
 import com.jarvis.assistant.data.MessageRepository
 import com.jarvis.assistant.data.UserPreferencesRepository
+import com.jarvis.assistant.memory.MemoryCommandHandler
+import com.jarvis.assistant.memory.MemoryManager
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class JarvisViewModel(application: Application) : AndroidViewModel(application) {
 
     private val database = JarvisDatabase.getDatabase(application)
 
     private val memoryManager =
-    MemoryManager(database.memoryDao())
+        MemoryManager(database.memoryDao())
+
+    private val memoryHandler =
+        MemoryCommandHandler(memoryManager)
 
     private val messageRepository =
         MessageRepository(database.messageDao())
 
     private val preferencesRepository =
         UserPreferencesRepository(application)
-    private val reminderManager = ReminderManager(application)
 
-private val reminderHandler =
-    ReminderCommandHandler(reminderManager)
+    private val reminderManager =
+        ReminderManager(application)
 
-private val assistantEngine =
-    AssistantEngine(reminderHandler)
+    private val reminderHandler =
+        ReminderCommandHandler(reminderManager)
+
+    private val assistantEngine = AssistantEngine(
+        reminderHandler = reminderHandler,
+        memoryHandler = memoryHandler
+    )
 
     val messages = messageRepository.messages.stateIn(
         viewModelScope,
@@ -42,7 +51,8 @@ private val assistantEngine =
         SharingStarted.WhileSubscribed(5000),
         "senhor"
     )
-        fun saveMessage(role: String, content: String) {
+
+    fun saveMessage(role: String, content: String) {
         viewModelScope.launch {
             messageRepository.saveMessage(role, content)
         }
@@ -59,20 +69,21 @@ private val assistantEngine =
             messageRepository.deleteHistory()
         }
     }
+
     fun sendMessage(content: String) {
-    val message = content.trim()
+        val message = content.trim()
 
-    if (message.isBlank()) return
+        if (message.isBlank()) return
 
-    viewModelScope.launch {
-        messageRepository.saveMessage("user", message)
+        viewModelScope.launch {
+            messageRepository.saveMessage("user", message)
 
-        val response = assistantEngine.respond(
-            message = message,
-            addressForm = addressForm.value
-        )
+            val response = assistantEngine.respond(
+                message = message,
+                addressForm = addressForm.value
+            )
 
-        messageRepository.saveMessage("assistant", response)
-    }
+            messageRepository.saveMessage("assistant", response)
+        }
     }
 }
