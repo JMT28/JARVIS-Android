@@ -9,6 +9,11 @@
         android:label="JARVIS"
         android:supportsRtl="true">
 
+        <receiver
+    android:name=".ReminderReceiver"
+    android:enabled="true"
+    android:exported="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
