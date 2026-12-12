@@ -12,7 +12,7 @@ object ComplexNumberCommandParser {
     private val component = """\(\s*($number)\s*([+-])\s*($number)i\s*\)"""
 
     private val expressionRegex = Regex(
-        """^$component\s*([+*-])\s*$component$"""
+        """^$component\s*([+*/-])\s*$component$"""
     )
 
     fun parse(message: String): ComplexCalculationRequest? {
