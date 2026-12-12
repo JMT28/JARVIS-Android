@@ -12,6 +12,26 @@ data class ComplexNumber(
         )
     }
 
+    fun pow(exponent: Int): ComplexNumber {
+    if (exponent == 0) {
+        return ComplexNumber(1.0, 0.0)
+    }
+
+    if (exponent < 0) {
+        val positivePower = pow(-exponent)
+
+        return ComplexNumber(1.0, 0.0) / positivePower
+    }
+
+    var result = ComplexNumber(1.0, 0.0)
+
+    repeat(exponent) {
+        result *= this
+    }
+
+    return result
+    }
+
     operator fun minus(other: ComplexNumber): ComplexNumber {
         return ComplexNumber(
             real - other.real,
