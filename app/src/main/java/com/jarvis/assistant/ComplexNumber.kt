@@ -25,6 +25,27 @@ data class ComplexNumber(
             real * other.imaginary + imaginary * other.real
         )
     }
+    fun squareRoot(): ComplexNumber {
+    val magnitude = kotlin.math.sqrt(
+        real * real + imaginary * imaginary
+    )
+
+    val realPart = kotlin.math.sqrt(
+        (magnitude + real) / 2
+    )
+
+    val imaginaryPart = kotlin.math.sqrt(
+        (magnitude - real) / 2
+    )
+
+    val signedImaginary = if (imaginary < 0) {
+        -imaginaryPart
+    } else {
+        imaginaryPart
+    }
+
+    return ComplexNumber(realPart, signedImaginary)
+    }
 
     fun format(): String {
         if (imaginary == 0.0) return formatNumber(real)
