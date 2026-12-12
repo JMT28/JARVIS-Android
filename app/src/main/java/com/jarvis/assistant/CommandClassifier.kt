@@ -11,6 +11,17 @@ object CommandClassifier {
             text.startsWith("desenvolver aplicativo ") ->
                 CommandType.PROGRAMMER_AGENT
 
+            text.startsWith("me lembre") ||
+            text.startsWith("me lembra") ||
+            text.startsWith("crie um lembrete") ||
+            text.startsWith("criar lembrete") ||
+            text.startsWith("quais são meus lembretes") ||
+            text.startsWith("quais sao meus lembretes") ||
+            text.startsWith("listar lembretes") ||
+            text.startsWith("cancele o lembrete") ||
+            text.startsWith("cancelar lembrete") ->
+                CommandType.LOCAL_TOOL
+
             text == "que horas são?" ||
             text.startsWith("raiz de ") ||
             text.startsWith("raiz quadrada de ") ||
