@@ -9,7 +9,9 @@ import com.jarvis.assistant.data.MessageRepository
 import com.jarvis.assistant.data.UserPreferencesRepository
 import com.jarvis.assistant.memory.MemoryCommandHandler
 import com.jarvis.assistant.memory.MemoryManager
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -42,6 +44,9 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
         reminderHandler = reminderHandler,
         memoryHandler = memoryHandler
     )
+
+    private val _isConnecting = MutableStateFlow(false)
+    val isConnecting = _isConnecting.asStateFlow()
 
     val messages = messageRepository.messages.stateIn(
         viewModelScope,
@@ -80,12 +85,21 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             messageRepository.saveMessage("user", message)
 
-            val onlineProvider = secureTokenStore.getToken()?.let { token ->
+            val token = secureTokenStore.getToken()
+
+            val onlineProvider = token?.let {
                 RenderResponseProvider(
                     baseUrl = JarvisConfig.BASE_URL,
-                    apiToken = token
+                    apiToken = it
                 )
             }
+
+            val isOnlineConversation =
+                CommandClassifier.classify(message) ==
+                    CommandType.AI_CONVERSATION
+
+            _isConnecting.value =
+                onlineProvider != null && isOnlineConversation
 
             val response = try {
                 assistantEngine.respond(
@@ -97,6 +111,8 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
                 "Não consegui me conectar ao servidor, senhor. " +
                     "Verifique sua conexão e tente novamente. " +
                     "Detalhe: ${e.message ?: "erro desconhecido"}"
+            } finally {
+                _isConnecting.value = false
             }
 
             messageRepository.saveMessage("assistant", response)
