@@ -15,6 +15,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import android.Manifest
+import android.app.AlarmManager
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -27,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import android.content.Context
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -57,6 +62,34 @@ fun JarvisDashboard(
     var command by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
+    val alarmManager = remember {
+    context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+}
+
+var exactAlarmPermissionGranted by remember {
+    mutableStateOf(
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+        alarmManager.canScheduleExactAlarms()
+    )
+    
+}
+val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+
+DisposableEffect(lifecycleOwner) {
+    val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+        if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+            exactAlarmPermissionGranted =
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                alarmManager.canScheduleExactAlarms()
+        }
+    }
+
+    lifecycleOwner.lifecycle.addObserver(observer)
+
+    onDispose {
+        lifecycleOwner.lifecycle.removeObserver(observer)
+    }
+}
 
 var notificationPermissionGranted by remember {
     mutableStateOf(
@@ -64,6 +97,27 @@ var notificationPermissionGranted by remember {
         context.checkSelfPermission(
             Manifest.permission.POST_NOTIFICATIONS
         ) == PackageManager.PERMISSION_GRANTED
+    )
+}
+if (!exactAlarmPermissionGranted) {
+    Button(
+        onClick = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val intent = Intent(
+                    Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:${context.packageName}")
+                )
+                context.startActivity(intent)
+            }
+        }
+    ) {
+        Text("Ativar alarmes e lembretes")
+    }
+} else {
+    Text(
+        "Alarmes e lembretes autorizados.",
+        color = Color(0xFF5CE0B0),
+        fontSize = 12.sp
     )
 }
 
