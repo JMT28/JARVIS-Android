@@ -19,7 +19,13 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
 
     private val preferencesRepository =
         UserPreferencesRepository(application)
-    private val assistantEngine = AssistantEngine()
+    private val reminderManager = ReminderManager(application)
+
+private val reminderHandler =
+    ReminderCommandHandler(reminderManager)
+
+private val assistantEngine =
+    AssistantEngine(reminderHandler)
 
     val messages = messageRepository.messages.stateIn(
         viewModelScope,
