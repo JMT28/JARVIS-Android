@@ -1,7 +1,7 @@
 package com.jarvis.assistant
 
 import kotlin.math.pow
-import kotlin.math.sqrt
+
 
 object CalculatorTool {
 
@@ -10,6 +10,10 @@ object CalculatorTool {
         secondNumber: Double,
         operator: Char
     ): String {
+        if (operator == '√') {
+    val root = ComplexNumber(firstNumber, 0.0).squareRoot()
+    return "O resultado é ${root.format()}."
+        }
 
         val result = when (operator) {
             '+' -> firstNumber + secondNumber
@@ -23,7 +27,7 @@ object CalculatorTool {
             }
             '%' -> (firstNumber / 100) * secondNumber
             '^' -> firstNumber.pow(secondNumber)
-            '√' -> sqrt(firstNumber)
+            
 
             else -> return "Operação não reconhecida."
         }
