@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -61,6 +63,10 @@ fun JarvisDashboard(
 ) {
     var command by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
+    var apiToken by remember { mutableStateOf("") }
+    var tokenSaved by remember {
+    mutableStateOf(viewModel.hasApiToken())
+}
 
     val context = LocalContext.current
 
@@ -339,6 +345,46 @@ fun JarvisDashboard(
                                 color = Ink,
                                 fontSize = 15.sp
                             )
+                            Divider(color = Muted.copy(alpha = 0.3f))
+
+Text(
+    "CONEXÃO COM O SERVIDOR",
+    color = Cyan,
+    fontSize = 11.sp,
+    fontWeight = FontWeight.Bold
+)
+
+OutlinedTextField(
+    value = apiToken,
+    onValueChange = { apiToken = it },
+    modifier = Modifier.fillMaxWidth(),
+    label = { Text("Token de acesso") },
+    placeholder = { Text("Cole seu token aqui") },
+    singleLine = true,
+    visualTransformation = PasswordVisualTransformation(),
+    keyboardOptions = KeyboardOptions(
+        keyboardType = KeyboardType.Password
+    )
+)
+
+Button(
+    onClick = {
+        if (apiToken.isNotBlank()) {
+            viewModel.saveApiToken(apiToken)
+            apiToken = ""
+            tokenSaved = true
+        }
+    },
+    enabled = apiToken.isNotBlank()
+) {
+    Text("Salvar token")
+}
+
+Text(
+    if (tokenSaved) "Token cadastrado." else "Token não configurado.",
+    color = if (tokenSaved) Color(0xFF5CE0B0) else Muted,
+    fontSize = 12.sp
+)
 
                             OutlinedTextField(
                                 value = addressForm,
