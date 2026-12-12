@@ -2,7 +2,10 @@ package com.jarvis.assistant
 
 object ResponseRouter {
 
-    fun respond(message: String): String {
-        return LocalResponseEngine.respond(message)
+    private val localProvider: ResponseProvider =
+        LocalResponseProvider()
+
+    suspend fun respond(message: String): String {
+        return localProvider.respond(message)
     }
 }
