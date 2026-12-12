@@ -25,6 +25,23 @@ data class ComplexNumber(
             real * other.imaginary + imaginary * other.real
         )
     }
+    operator fun div(other: ComplexNumber): ComplexNumber {
+    val denominator =
+        other.real * other.real +
+        other.imaginary * other.imaginary
+
+    if (denominator == 0.0) {
+        throw ArithmeticException("Divisão por zero.")
+    }
+
+    return ComplexNumber(
+        real = (real * other.real +
+                imaginary * other.imaginary) / denominator,
+
+        imaginary = (imaginary * other.real -
+                     real * other.imaginary) / denominator
+    )
+    }
     fun squareRoot(): ComplexNumber {
     val magnitude = kotlin.math.sqrt(
         real * real + imaginary * imaginary
