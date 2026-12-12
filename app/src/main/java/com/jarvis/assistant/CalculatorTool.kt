@@ -23,9 +23,7 @@ object CalculatorTool {
             }
             '%' -> (firstNumber / 100) * secondNumber
             '^' -> firstNumber.pow(secondNumber)
-
             '√' -> sqrt(firstNumber)
-            }
 
             else -> return "Operação não reconhecida."
         }
