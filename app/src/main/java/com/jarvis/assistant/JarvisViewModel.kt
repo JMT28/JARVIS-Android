@@ -15,14 +15,6 @@ import kotlinx.coroutines.launch
 
 class JarvisViewModel(application: Application) : AndroidViewModel(application) {
 
-    fun saveApiToken(token: String) {
-    viewModelScope.launch {
-        secureTokenStore.saveToken(token.trim())
-    }
-    }
-    fun hasApiToken(): Boolean {
-    return secureTokenStore.getToken() != null
-    }
     private val database = JarvisDatabase.getDatabase(application)
 
     private val memoryManager =
@@ -36,6 +28,7 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
 
     private val preferencesRepository =
         UserPreferencesRepository(application)
+
     private val secureTokenStore =
         SecureTokenStore(application)
 
@@ -82,18 +75,41 @@ class JarvisViewModel(application: Application) : AndroidViewModel(application) 
 
     fun sendMessage(content: String) {
         val message = content.trim()
-
         if (message.isBlank()) return
 
         viewModelScope.launch {
             messageRepository.saveMessage("user", message)
 
-            val response = assistantEngine.respond(
-                message = message,
-                addressForm = addressForm.value
-            )
+            val onlineProvider = secureTokenStore.getToken()?.let { token ->
+                RenderResponseProvider(
+                    baseUrl = JarvisConfig.BASE_URL,
+                    apiToken = token
+                )
+            }
+
+            val response = try {
+                assistantEngine.respond(
+                    message = message,
+                    addressForm = addressForm.value,
+                    onlineProvider = onlineProvider
+                )
+            } catch (e: Exception) {
+                "Não consegui me conectar ao servidor, senhor. " +
+                    "Verifique sua conexão e tente novamente. " +
+                    "Detalhe: ${e.message ?: "erro desconhecido"}"
+            }
 
             messageRepository.saveMessage("assistant", response)
         }
+    }
+
+    fun saveApiToken(token: String) {
+        viewModelScope.launch {
+            secureTokenStore.saveToken(token.trim())
+        }
+    }
+
+    fun hasApiToken(): Boolean {
+        return secureTokenStore.getToken() != null
     }
 }
