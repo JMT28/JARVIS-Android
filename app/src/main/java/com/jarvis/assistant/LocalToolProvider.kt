@@ -27,7 +27,16 @@ class LocalToolProvider {
                 '*' -> complexCalculation.firstNumber *
                     complexCalculation.secondNumber
 
-                else -> return null
+                '/' -> {
+                    try {
+                complexCalculation.firstNumber /
+            complexCalculation.secondNumber
+    } catch (e: ArithmeticException) {
+        return "Não é possível dividir por zero."
+    }
+}
+
+else -> return null
             }
 
             return "O resultado é ${result.format()}."
