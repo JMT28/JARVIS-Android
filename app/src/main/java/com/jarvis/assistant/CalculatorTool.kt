@@ -1,5 +1,8 @@
 package com.jarvis.assistant
 
+import kotlin.math.pow
+import kotlin.math.sqrt
+
 object CalculatorTool {
 
     fun calculate(
@@ -11,7 +14,6 @@ object CalculatorTool {
         val result = when (operator) {
             '+' -> firstNumber + secondNumber
             '-' -> firstNumber - secondNumber
-            '%' -> (firstNumber / 100) * secondNumber
             '*' -> firstNumber * secondNumber
             '/' -> {
                 if (secondNumber == 0.0) {
@@ -19,7 +21,17 @@ object CalculatorTool {
                 }
                 firstNumber / secondNumber
             }
+            '%' -> (firstNumber / 100) * secondNumber
+            '^' -> firstNumber.pow(secondNumber)
+
+            '√' -> sqrt(firstNumber)
+            }
+
             else -> return "Operação não reconhecida."
+        }
+
+        if (!result.isFinite()) {
+            return "Não foi possível calcular esse resultado."
         }
 
         return "O resultado é ${formatResult(result)}."
