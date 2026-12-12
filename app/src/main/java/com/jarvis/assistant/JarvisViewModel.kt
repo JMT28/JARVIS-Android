@@ -4,6 +4,7 @@ import android.app.Application
 import kotlinx.coroutines.launch
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.jarvis.assistant.memory.MemoryManager
 import com.jarvis.assistant.data.JarvisDatabase
 import com.jarvis.assistant.data.MessageRepository
 import com.jarvis.assistant.data.UserPreferencesRepository
@@ -13,6 +14,9 @@ import kotlinx.coroutines.flow.stateIn
 class JarvisViewModel(application: Application) : AndroidViewModel(application) {
 
     private val database = JarvisDatabase.getDatabase(application)
+
+    private val memoryManager =
+    MemoryManager(database.memoryDao())
 
     private val messageRepository =
         MessageRepository(database.messageDao())
