@@ -58,6 +58,42 @@ class ReminderCommandHandler(
             }
         }
 
+        // Criar lembrete
+        if (
+            text.startsWith("me lembre") ||
+            text.startsWith("me lembra") ||
+            text.startsWith("crie um lembrete") ||
+            text.startsWith("criar lembrete")
+        ) {
+
+            val triggerAt = ReminderTimeParser.parse(message)
+                ?: return "Não consegui identificar o horário. Tente informar algo como: amanhã às 9h."
+
+            val title = text
+                .replaceFirst(Regex("""^me lembre(?:-me)? de\s*"""), "")
+                .replaceFirst(Regex("""^me lembra de\s*"""), "")
+                .replaceFirst(Regex("""^crie um lembrete(?: para)?\s*"""), "")
+                .replaceFirst(Regex("""^criar lembrete(?: para)?\s*"""), "")
+                .replace(Regex("""\s*(?:às|as)\s*\d{1,2}(?::\d{2})?\s*h?.*$"""), "")
+                .trim()
+                .trimEnd('.', '!', '?')
+
+            if (title.isBlank()) {
+                return "O que você gostaria que eu lembrasse?"
+            }
+
+            val created = reminderManager.createReminder(
+                title = title,
+                triggerAtMillis = triggerAt
+            )
+
+            return if (created) {
+                "Certo! Vou lembrar você de $title no horário solicitado."
+            } else {
+                "Não consegui agendar o lembrete. Verifique a permissão de alarmes."
+            }
+        }
+
         return null
     }
 }
