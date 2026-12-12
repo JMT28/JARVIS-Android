@@ -6,6 +6,33 @@ class LocalToolProvider {
 
         val text = message.trim().lowercase()
 
+        val calculationText = text
+            .removePrefix("calcule")
+            .removePrefix("quanto é")
+            .removePrefix("quanto e")
+            .trim()
+
+        val complexCalculation =
+            ComplexNumberCommandParser.parse(calculationText)
+
+        if (complexCalculation != null) {
+
+            val result = when (complexCalculation.operator) {
+                '+' -> complexCalculation.firstNumber +
+                    complexCalculation.secondNumber
+
+                '-' -> complexCalculation.firstNumber -
+                    complexCalculation.secondNumber
+
+                '*' -> complexCalculation.firstNumber *
+                    complexCalculation.secondNumber
+
+                else -> return null
+            }
+
+            return "O resultado é ${result.format()}."
+        }
+
         return when {
             text.contains("que horas são") ||
             text.contains("que horas sao") ->
