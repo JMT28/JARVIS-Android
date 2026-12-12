@@ -4,13 +4,28 @@ class LocalToolProvider {
 
     fun execute(message: String): String? {
 
-        val calculation = CalculatorCommandParser.parse(message)
-            ?: return null
+        val text = message.trim().lowercase()
 
-        return CalculatorTool.calculate(
-            firstNumber = calculation.firstNumber,
-            secondNumber = calculation.secondNumber,
-            operator = calculation.operator
-        )
+        return when {
+            text.contains("que horas são") ||
+            text.contains("que horas sao") ->
+                DateTimeTool.getCurrentTime()
+
+            text.contains("que dia é hoje") ||
+            text.contains("que dia e hoje") ->
+                DateTimeTool.getCurrentDate()
+
+            else -> {
+                val calculation =
+                    CalculatorCommandParser.parse(message)
+                        ?: return null
+
+                CalculatorTool.calculate(
+                    firstNumber = calculation.firstNumber,
+                    secondNumber = calculation.secondNumber,
+                    operator = calculation.operator
+                )
+            }
+        }
     }
 }
