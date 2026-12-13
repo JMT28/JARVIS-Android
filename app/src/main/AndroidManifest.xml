@@ -19,6 +19,12 @@
     android:enabled="true"
     android:exported="false" />
 
+        <service
+    android:name=".MicrophoneService"
+    android:enabled="true"
+    android:exported="false"
+    android:foregroundServiceType="microphone" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
