@@ -24,10 +24,11 @@ jobs:
           python-version: '3.11'
 
       
+      
       - name: Instalar Sherpa ONNX
         run: |
-          pip install --upgrade pip
-          pip install sherpa-onnx click sentencepiece
+          python -m pip install --upgrade pip
+          pip install sherpa-onnx click sentencepiece pypinyin
 
 
       - name: Gerar palavras-chave
