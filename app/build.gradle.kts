@@ -1,3 +1,4 @@
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -33,22 +34,23 @@ android {
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.01.00"))
+
     implementation("androidx.activity:activity-compose:1.10.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.datastore:datastore-preferences:1.2.1")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation(
-    "com.github.k2-fsa.sherpa-onnx:sherpa-onnx-jvm:v2.0.1"
-)
 
-    implementation(
-    "com.github.k2-fsa:sherpa-onnx:sherpa-onnx-v2.0.1"
-)
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    // Reconhecimento de áudio offline
+    implementation(
+        "com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.13.5"
+    )
 
     // Room: banco de dados local
     implementation("androidx.room:room-runtime:2.7.2")
