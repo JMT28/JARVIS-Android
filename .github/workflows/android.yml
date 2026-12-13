@@ -50,7 +50,7 @@ jobs:
           cp /tmp/kws-model/tokens.txt \
             app/src/main/assets/models/tokens.txt
 
-                    printf 'JH AE1 R V AH0 S @JARVIS\n' \
+                    printf 'JH AA0 R V AH0 S @JARVIS\n' \
             > app/src/main/assets/models/keywords.txt
             --tokens /tmp/kws-model/tokens.txt \
             --tokens-type phone+ppinyin \
