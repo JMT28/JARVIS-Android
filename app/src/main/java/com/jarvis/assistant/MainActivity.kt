@@ -7,37 +7,44 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import android.os.Build
 import android.os.Bundle
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.layout.ContentScale
 import android.provider.Settings
+
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -74,6 +81,55 @@ fun JarvisDashboard(
     }
 
     val context = LocalContext.current
+
+    // Controle do microfone
+    var microphoneEnabled by remember {
+        mutableStateOf(false)
+    }
+
+    val microphonePermissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+
+            if (granted) {
+                val intent = Intent(
+                    context,
+                    MicrophoneService::class.java
+                ).apply {
+                    action = MicrophoneService.ACTION_START
+                }
+
+                context.startForegroundService(intent)
+                microphoneEnabled = true
+            } else {
+                microphoneEnabled = false
+            }
+        }
+
+    // Ativação automática ao abrir o aplicativo
+    LaunchedEffect(Unit) {
+        val permissionGranted =
+            context.checkSelfPermission(
+                Manifest.permission.RECORD_AUDIO
+            ) == PackageManager.PERMISSION_GRANTED
+
+        if (permissionGranted) {
+            val intent = Intent(
+                context,
+                MicrophoneService::class.java
+            ).apply {
+                action = MicrophoneService.ACTION_START
+            }
+
+            context.startForegroundService(intent)
+            microphoneEnabled = true
+        } else {
+            microphonePermissionLauncher.launch(
+                Manifest.permission.RECORD_AUDIO
+            )
+        }
+    }
 
     val alarmManager = remember {
         context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -176,34 +232,38 @@ fun JarvisDashboard(
             ) {
 
                 item {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.jarvis_logo),
-            contentDescription = "Logo do JARVIS",
-            modifier = Modifier
-                .width(70.dp)
-                .height(70.dp),
-            contentScale = ContentScale.Fit
-        )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(
+                                id = R.drawable.jarvis_logo
+                            ),
+                            contentDescription = "Logo do JARVIS",
+                            modifier = Modifier
+                                .width(70.dp)
+                                .height(70.dp),
+                            contentScale = ContentScale.Fit
+                        )
 
-        Text(
-            "J.A.R.V.I.S.",
-            color = Ink,
-            fontSize = 25.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 2.sp
-        )
-    }
+                        Text(
+                            "J.A.R.V.I.S.",
+                            color = Ink,
+                            fontSize = 25.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 2.sp
+                        )
+                    }
                 }
 
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         StatusCard(
                             "MOTOR DE RESPOSTAS",
                             "LOCAL ATIVO",
@@ -357,7 +417,8 @@ fun JarvisDashboard(
                                 label = { Text("Token de acesso") },
                                 placeholder = { Text("Cole seu token aqui") },
                                 singleLine = true,
-                                visualTransformation = PasswordVisualTransformation(),
+                                visualTransformation =
+                                    PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = KeyboardType.Password
                                 )
@@ -379,7 +440,11 @@ fun JarvisDashboard(
                             Text(
                                 if (tokenSaved) "Token cadastrado."
                                 else "Token não configurado.",
-                                color = if (tokenSaved) Color(0xFF5CE0B0) else Muted,
+                                color = if (tokenSaved) {
+                                    Color(0xFF5CE0B0)
+                                } else {
+                                    Muted
+                                },
                                 fontSize = 12.sp
                             )
 
@@ -489,9 +554,52 @@ fun JarvisDashboard(
                         horizontalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
                         ModuleCard(
-                            "VOZ",
-                            Icons.Default.Mic,
-                            Modifier.weight(1f)
+                            title = if (microphoneEnabled) {
+                                "VOZ ATIVA"
+                            } else {
+                                "VOZ"
+                            },
+                            icon = if (microphoneEnabled) {
+                                Icons.Default.Mic
+                            } else {
+                                Icons.Default.MicOff
+                            },
+                            modifier = Modifier.weight(1f),
+                            active = microphoneEnabled,
+                            onClick = {
+                                if (microphoneEnabled) {
+                                    context.stopService(
+                                        Intent(
+                                            context,
+                                            MicrophoneService::class.java
+                                        )
+                                    )
+
+                                    microphoneEnabled = false
+
+                                } else {
+                                    val permissionGranted =
+                                        context.checkSelfPermission(
+                                            Manifest.permission.RECORD_AUDIO
+                                        ) == PackageManager.PERMISSION_GRANTED
+
+                                    if (permissionGranted) {
+                                        val intent = Intent(
+                                            context,
+                                            MicrophoneService::class.java
+                                        ).apply {
+                                            action = MicrophoneService.ACTION_START
+                                        }
+
+                                        context.startForegroundService(intent)
+                                        microphoneEnabled = true
+                                    } else {
+                                        microphonePermissionLauncher.launch(
+                                            Manifest.permission.RECORD_AUDIO
+                                        )
+                                    }
+                                }
+                            }
                         )
 
                         ModuleCard(
@@ -519,7 +627,9 @@ fun JarvisDashboard(
                     Text("Apagar histórico?")
                 },
                 text = {
-                    Text("Todas as mensagens salvas neste dispositivo serão apagadas.")
+                    Text(
+                        "Todas as mensagens salvas neste dispositivo serão apagadas."
+                    )
                 },
                 confirmButton = {
                     TextButton(
@@ -630,22 +740,32 @@ private fun StatusCard(
 @Composable
 private fun ModuleCard(
     title: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    modifier: Modifier
+    icon: ImageVector,
+    modifier: Modifier,
+    active: Boolean = false,
+    onClick: () -> Unit = {}
 ) {
     Column(
         modifier
-            .background(Panel2, RoundedCornerShape(14.dp))
+            .background(
+                if (active) Color(0xFF123344) else Panel2,
+                RoundedCornerShape(14.dp)
+            )
+            .clickable(onClick = onClick)
             .padding(vertical = 15.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(icon, null, tint = Blue)
+        Icon(
+            icon,
+            null,
+            tint = if (active) Cyan else Blue
+        )
 
         Spacer(Modifier.height(7.dp))
 
         Text(
             title,
-            color = Ink,
+            color = if (active) Cyan else Ink,
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold
         )
