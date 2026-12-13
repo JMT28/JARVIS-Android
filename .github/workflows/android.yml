@@ -45,22 +45,16 @@ jobs:
 
           echo "Arquivos auxiliares encontrados."
 
-      - name: Gerar palavras-chave
-        run: |
+            - name: Gerar palavras-chave
+            run: |
           cp /tmp/kws-model/tokens.txt \
             app/src/main/assets/models/tokens.txt
 
-            printf 'JH a R V AH0 S @JARVIS\n' \
+          printf 'JH a R V AH0 S @JARVIS\n' \
             > app/src/main/assets/models/keywords.txt
-            --tokens /tmp/kws-model/tokens.txt \
-            --tokens-type phone+ppinyin \
-            --lexicon /tmp/kws-model/en.phone \
-            app/src/main/assets/models/keywords_raw.txt \
-            app/src/main/assets/models/keywords.txt
 
           echo "Palavras-chave geradas:"
           cat app/src/main/assets/models/keywords.txt
-
           test -s app/src/main/assets/models/keywords.txt
 
       - name: Configurar Java
