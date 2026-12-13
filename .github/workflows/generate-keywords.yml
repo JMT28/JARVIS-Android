@@ -1,0 +1,41 @@
+
+name: Generate JARVIS Keywords
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Sherpa ONNX
+        run: pip install sherpa-onnx
+
+      - name: Generate keywords
+        run: |
+          sherpa-onnx-cli text2token \
+            --tokens app/src/main/assets/models/tokens.txt \
+            --tokens-type phone+ppinyin \
+            --lexicon app/src/main/assets/models/en.phone \
+            app/src/main/assets/models/keywords_raw.txt \
+            app/src/main/assets/models/keywords.txt
+
+      - name: Save generated file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/models/keywords.txt
+          git diff --cached --quiet || git commit -m "Generate JARVIS keyword tokens"
+          git push
