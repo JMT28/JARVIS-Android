@@ -82,6 +82,39 @@ fun JarvisDashboard(
 
     val context = LocalContext.current
 
+    
+var whisperImportStatus by remember {
+    mutableStateOf("Modelo Whisper ainda não importado.")
+}
+
+val whisperImporter = remember(context) {
+    WhisperModelImporter(context)
+}
+
+val whisperFilePicker = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.GetMultipleContents()
+) { uris ->
+
+    if (uris.isNotEmpty()) {
+        try {
+            val imported = whisperImporter.importModels(uris)
+
+            val manager = WhisperModelManager(context)
+
+            whisperImportStatus = if (manager.isModelAvailable()) {
+                "Whisper instalado! Os três arquivos estão disponíveis."
+            } else {
+                "Importados: ${imported.size}/3. Faltam: ${
+                    manager.getMissingFiles().joinToString()
+                }"
+            }
+        } catch (e: Exception) {
+            whisperImportStatus = "Erro ao importar: ${e.message}"
+        }
+    }
+}
+
+
     // Controle do microfone
     var microphoneEnabled by remember {
         mutableStateOf(false)
@@ -307,6 +340,30 @@ fun JarvisDashboard(
                             color = Muted,
                             fontSize = 12.sp
                         )
+
+                        
+Button(
+    onClick = {
+        whisperFilePicker.launch("*/*")
+    },
+    modifier = Modifier.fillMaxWidth()
+) {
+    Icon(
+        Icons.Default.FolderOpen,
+        contentDescription = null
+    )
+
+    Spacer(Modifier.width(8.dp))
+
+    Text("Importar modelos Whisper")
+}
+
+Text(
+    whisperImportStatus,
+    color = Cyan,
+    fontSize = 12.sp
+)
+
 
                         if (!notificationPermissionGranted) {
                             Button(
