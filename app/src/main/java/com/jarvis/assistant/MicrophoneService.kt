@@ -25,9 +25,12 @@ class MicrophoneService : Service() {
         private const val CHANNEL_ID = "jarvis_microphone"
         private const val NOTIFICATION_ID = 1001
         private const val SAMPLE_RATE = 16000
+        private const val COMMAND_DURATION_SECONDS = 5
     }
 
     private var wakeWordEngine: WakeWordEngine? = null
+    private var speechRecognizer: SpeechRecognizer? = null
+
     private var audioRecord: AudioRecord? = null
     private var recordingThread: Thread? = null
 
@@ -64,8 +67,7 @@ class MicrophoneService : Service() {
                 if (wakeWordEngine == null) {
                     try {
                         wakeWordEngine = WakeWordEngine(applicationContext)
-
-                        Log.i(TAG, "Modelo carregado.")
+                        Log.i(TAG, "Modelo de palavra-chave carregado.")
 
                     } catch (e: Exception) {
                         Log.e(TAG, "Erro ao carregar modelo.", e)
@@ -126,7 +128,7 @@ class MicrophoneService : Service() {
                 start = true,
                 name = "JarvisWakeWord"
             ) {
-                processAudio()
+                processAudio(recorder)
             }
 
             Log.i(TAG, "Captura de áudio iniciada.")
@@ -138,16 +140,17 @@ class MicrophoneService : Service() {
         }
     }
 
-    private fun processAudio() {
+    private fun processAudio(recorder: AudioRecord) {
         val buffer = ShortArray(1600)
 
         try {
             while (isListening) {
-                val read = audioRecord?.read(
+
+                val read = recorder.read(
                     buffer,
                     0,
                     buffer.size
-                ) ?: break
+                )
 
                 if (read > 0) {
                     val samples = FloatArray(read) {
@@ -160,12 +163,67 @@ class MicrophoneService : Service() {
                         wakeWordEngine?.detectedKeyword().orEmpty()
 
                     if (keyword.isNotBlank()) {
+
                         Log.i(TAG, "PALAVRA DETECTADA: $keyword")
 
                         wakeWordEngine?.reset()
 
-                        updateNotification("JARVIS detectado!")
+                        updateNotification("JARVIS detectado! Fale agora.")
+
+                        val commandAudio =
+                            captureCommandAudio(recorder)
+
+                        if (commandAudio == null) {
+                            continue
+                        }
+
+                        try {
+                            updateNotification("Transcrevendo fala...")
+
+                            val recognizer = speechRecognizer
+                                ?: WhisperModelManager(
+                                    applicationContext
+                                ).createRecognizer().also {
+                                    speechRecognizer = it
+                                }
+
+                            val transcription =
+                                recognizer.transcribe(commandAudio)
+
+                            Log.i(
+                                TAG,
+                                "TRANSCRIÇÃO WHISPER: $transcription"
+                            )
+
+                            updateNotification(
+                                if (transcription.isNotBlank()) {
+                                    "Fala reconhecida!"
+                                } else {
+                                    "Nenhuma fala reconhecida."
+                                }
+                            )
+
+                        } catch (e: Exception) {
+                            Log.e(
+                                TAG,
+                                "Erro na transcrição Whisper.",
+                                e
+                            )
+                            updateNotification("Erro no Whisper.")
+
+                        } catch (e: LinkageError) {
+                            Log.e(
+                                TAG,
+                                "Erro na biblioteca nativa do Whisper.",
+                                e
+                            )
+                            updateNotification("Erro na biblioteca Whisper.")
+                        }
+
+                        wakeWordEngine?.reset()
+                        updateNotification("Aguardando palavra JARVIS...")
                     }
+
                 } else if (read < 0) {
                     Log.e(TAG, "Erro na leitura do áudio: $read")
                     break
@@ -179,15 +237,70 @@ class MicrophoneService : Service() {
             isListening = false
 
             try {
-                audioRecord?.stop()
+                recorder.stop()
             } catch (_: Exception) {
             }
 
-            audioRecord?.release()
-            audioRecord = null
+            recorder.release()
+
+            if (audioRecord === recorder) {
+                audioRecord = null
+            }
 
             Log.i(TAG, "Captura de áudio encerrada.")
         }
+    }
+
+    private fun captureCommandAudio(
+        recorder: AudioRecord
+    ): FloatArray? {
+
+        val totalSamples =
+            SAMPLE_RATE * COMMAND_DURATION_SECONDS
+
+        val audio = FloatArray(totalSamples)
+        val buffer = ShortArray(1600)
+
+        var position = 0
+
+        Log.i(TAG, "Capturando fala por 5 segundos.")
+
+        while (
+            isListening &&
+            position < totalSamples
+        ) {
+
+            val remaining = totalSamples - position
+            val requested = minOf(buffer.size, remaining)
+
+            val read = recorder.read(
+                buffer,
+                0,
+                requested
+            )
+
+            if (read > 0) {
+                for (i in 0 until read) {
+                    audio[position + i] =
+                        buffer[i] / 32768.0f
+                }
+
+                position += read
+
+            } else if (read < 0) {
+                Log.e(TAG, "Erro durante captura do comando: $read")
+                return null
+            }
+        }
+
+        if (position != totalSamples) {
+            Log.i(TAG, "Captura interrompida antes de completar.")
+            return null
+        }
+
+        Log.i(TAG, "Captura de fala concluída.")
+
+        return audio
     }
 
     private fun stopListening() {
@@ -236,6 +349,9 @@ class MicrophoneService : Service() {
 
     override fun onDestroy() {
         stopListening()
+
+        speechRecognizer?.release()
+        speechRecognizer = null
 
         wakeWordEngine?.release()
         wakeWordEngine = null
