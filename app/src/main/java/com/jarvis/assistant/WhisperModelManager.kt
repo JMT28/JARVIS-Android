@@ -24,14 +24,18 @@ class WhisperModelManager(context: Context) {
         }
     }
 
-    fun getModelDirectory(): File {
-        return modelDirectory
-    }
-
     fun getMissingFiles(): List<String> {
         return requiredFiles.filter { fileName ->
             val file = File(modelDirectory, fileName)
             !file.exists() || file.length() == 0L
         }
+    }
+
+    fun createRecognizer(): SpeechRecognizer {
+        check(isModelAvailable()) {
+            "Arquivos do Whisper ausentes: ${getMissingFiles()}"
+        }
+
+        return SpeechRecognizer(modelDirectory)
     }
 }
