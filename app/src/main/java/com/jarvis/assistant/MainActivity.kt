@@ -82,6 +82,12 @@ fun JarvisDashboard(
 
     val context = LocalContext.current
 
+    LaunchedEffect(Unit) {
+    VoiceCommandBus.commands.collect { command ->
+        viewModel.sendMessage(command)
+    }
+    }
+
     val voiceDiagnostic by VoiceDiagnostic.state
     .collectAsStateWithLifecycle()
 
