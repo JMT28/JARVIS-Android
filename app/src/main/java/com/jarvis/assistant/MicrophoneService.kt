@@ -124,6 +124,8 @@ class MicrophoneService : Service() {
 
             updateNotification("Aguardando palavra JARVIS...")
 
+            VoiceDiagnostic.updateStatus("Aguardando palavra JARVIS...")
+
             recordingThread = thread(
                 start = true,
                 name = "JarvisWakeWord"
@@ -170,6 +172,8 @@ class MicrophoneService : Service() {
 
                         updateNotification("JARVIS detectado! Fale agora.")
 
+                        VoiceDiagnostic.updateStatus("JARVIS detectado! Capturando sua fala...")
+
                         val commandAudio =
                             captureCommandAudio(recorder)
 
@@ -179,6 +183,8 @@ class MicrophoneService : Service() {
 
                         try {
                             updateNotification("Transcrevendo fala...")
+
+                            VoiceDiagnostic.updateStatus("Transcrevendo fala com Whisper...")
 
                             val recognizer = speechRecognizer
                                 ?: WhisperModelManager(
@@ -194,6 +200,9 @@ class MicrophoneService : Service() {
                                 TAG,
                                 "TRANSCRIÇÃO WHISPER: $transcription"
                             )
+
+                            VoiceDiagnostic.updateTranscription(transcription)
+VoiceDiagnostic.updateStatus("Fala reconhecida!")
 
                             updateNotification(
                                 if (transcription.isNotBlank()) {
@@ -222,6 +231,8 @@ class MicrophoneService : Service() {
 
                         wakeWordEngine?.reset()
                         updateNotification("Aguardando palavra JARVIS...")
+
+                        VoiceDiagnostic.updateStatus("Aguardando palavra JARVIS...")
                     }
 
                 } else if (read < 0) {
