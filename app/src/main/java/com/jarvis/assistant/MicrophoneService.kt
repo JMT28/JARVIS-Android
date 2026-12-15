@@ -204,6 +204,15 @@ class MicrophoneService : Service() {
                             VoiceDiagnostic.updateTranscription(transcription)
 VoiceDiagnostic.updateStatus("Fala reconhecida!")
 
+if (transcription.isNotBlank()) {
+    VoiceCommandBus.send(transcription)
+
+    Log.i(
+        TAG,
+        "COMANDO ENVIADO PARA O JARVIS: $transcription"
+    )
+}
+
                             updateNotification(
                                 if (transcription.isNotBlank()) {
                                     "Fala reconhecida!"
