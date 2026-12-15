@@ -262,57 +262,121 @@ VoiceDiagnostic.updateStatus("Fala reconhecida!")
         }
     }
 
-    private fun captureCommandAudio(
-        recorder: AudioRecord
-    ): FloatArray? {
+    
+private fun captureCommandAudio(
+    recorder: AudioRecord
+): FloatArray? {
 
-        val totalSamples =
-            SAMPLE_RATE * COMMAND_DURATION_SECONDS
+    val buffer = ShortArray(1600)
+    val capturedAudio = ArrayList<Float>()
 
-        val audio = FloatArray(totalSamples)
-        val buffer = ShortArray(1600)
+    val silenceThreshold = 0.012f
+    val silenceDuration = 1200L
+    val startTimeout = 5000L
+    val maxDuration = 15000L
 
-        var position = 0
+    val startTime = System.currentTimeMillis()
 
-        Log.i(TAG, "Capturando fala por 5 segundos.")
+    var speechStarted = false
+    var lastSpeechTime = 0L
 
-        while (
-            isListening &&
-            position < totalSamples
-        ) {
+    Log.i(TAG, "Aguardando início da fala.")
 
-            val remaining = totalSamples - position
-            val requested = minOf(buffer.size, remaining)
+    VoiceDiagnostic.updateStatus(
+        "Aguardando você começar a falar..."
+    )
 
-            val read = recorder.read(
-                buffer,
-                0,
-                requested
-            )
+    while (isListening) {
 
-            if (read > 0) {
-                for (i in 0 until read) {
-                    audio[position + i] =
-                        buffer[i] / 32768.0f
-                }
+        val read = recorder.read(
+            buffer,
+            0,
+            buffer.size
+        )
 
-                position += read
-
-            } else if (read < 0) {
-                Log.e(TAG, "Erro durante captura do comando: $read")
+        if (read <= 0) {
+            if (read < 0) {
+                Log.e(TAG, "Erro na captura: $read")
                 return null
             }
+            continue
         }
 
-        if (position != totalSamples) {
-            Log.i(TAG, "Captura interrompida antes de completar.")
+        var sumSquares = 0.0
+
+        for (i in 0 until read) {
+            val sample = buffer[i] / 32768.0f
+            sumSquares += sample * sample
+        }
+
+        val rms = kotlin.math.sqrt(
+            sumSquares / read
+        ).toFloat()
+
+        val currentTime = System.currentTimeMillis()
+
+        if (rms >= silenceThreshold) {
+
+            if (!speechStarted) {
+                speechStarted = true
+
+                Log.i(TAG, "Início da fala detectado.")
+
+                VoiceDiagnostic.updateStatus(
+                    "Ouvindo seu comando..."
+                )
+
+                updateNotification("Ouvindo seu comando...")
+            }
+
+            lastSpeechTime = currentTime
+        }
+
+        if (speechStarted) {
+
+            for (i in 0 until read) {
+                capturedAudio.add(
+                    buffer[i] / 32768.0f
+                )
+            }
+
+            val elapsed = currentTime - startTime
+            val silence = currentTime - lastSpeechTime
+
+            if (silence >= silenceDuration) {
+                Log.i(TAG, "Fim da fala detectado.")
+                break
+            }
+
+            if (elapsed >= maxDuration) {
+                Log.i(TAG, "Limite de duração atingido.")
+                break
+            }
+
+        } else if (currentTime - startTime >= startTimeout) {
+
+            Log.i(TAG, "Nenhuma fala detectada.")
+            VoiceDiagnostic.updateStatus(
+                "Nenhuma fala detectada. Aguardando JARVIS..."
+            )
+
             return null
         }
-
-        Log.i(TAG, "Captura de fala concluída.")
-
-        return audio
     }
+
+    if (!isListening || capturedAudio.isEmpty()) {
+        return null
+    }
+
+    Log.i(
+        TAG,
+        "Captura concluída: ${capturedAudio.size} amostras."
+    )
+
+    return capturedAudio.toFloatArray()
+}
+
+    
 
     private fun stopListening() {
         isListening = false
