@@ -82,6 +82,9 @@ fun JarvisDashboard(
 
     val context = LocalContext.current
 
+    val voiceDiagnostic by VoiceDiagnostic.state
+    .collectAsStateWithLifecycle()
+
     
 var whisperImportStatus by remember {
     mutableStateOf("Modelo Whisper ainda não importado.")
@@ -340,6 +343,32 @@ val whisperFilePicker = rememberLauncherForActivityResult(
                             color = Muted,
                             fontSize = 12.sp
                         )
+                        Divider(color = Muted.copy(alpha = 0.3f))
+
+Text(
+    "DIAGNÓSTICO DE VOZ",
+    color = Cyan,
+    fontSize = 11.sp,
+    fontWeight = FontWeight.Bold
+)
+
+Text(
+    "Estado: ${voiceDiagnostic.status}",
+    color = Ink,
+    fontSize = 13.sp
+)
+
+Text(
+    "Última transcrição:",
+    color = Muted,
+    fontSize = 12.sp
+)
+
+Text(
+    voiceDiagnostic.transcription,
+    color = Cyan,
+    fontSize = 14.sp
+)
 
                         
 Button(
